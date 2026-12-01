@@ -1,4 +1,15 @@
 import imgSyrnyky from '../images/syrnyky.jpg'
+import imgBorshch from '../images/borshch.jpg'
+import imgSalad from '../images/salad.jpg'
+import imgCharlotte from '../images/charlotte.jpg'
+import imgOatmeal from '../images/oatmeal.jpg'
+import imgPumpkinSoup from '../images/pumpkin-soup.jpg'
+import imgSalmon from '../images/salmon.jpg'
+import imgLvivCheesecake from '../images/lviv-cheesecake.jpg'
+import imgShakshuka from '../images/shakshuka.jpg'
+import imgBanosh from '../images/banosh.jpg'
+import imgPasta from '../images/pasta.jpg'
+import imgMedovik from '../images/medovik.jpg'
 
 export const RECIPE_OF_DAY_ID = 1
 
@@ -30,7 +41,7 @@ export const recipesList = [
     category: 'Обід',
     cookingTime: 90,
     ingredientsCount: 12,
-    image: '',
+    image: imgBorshch,
     isVegetarian: false
   },
   {
@@ -39,7 +50,7 @@ export const recipesList = [
     category: 'Вечеря',
     cookingTime: 20,
     ingredientsCount: 7,
-    image: '',
+    image: imgSalad,
     isVegetarian: true
   },
   {
@@ -48,7 +59,7 @@ export const recipesList = [
     category: 'Десерт',
     cookingTime: 50,
     ingredientsCount: 6,
-    image: '',
+    image: imgCharlotte,
     isVegetarian: true
   },
   {
@@ -57,7 +68,7 @@ export const recipesList = [
     category: 'Сніданок',
     cookingTime: 15,
     ingredientsCount: 5,
-    image: '',
+    image: imgOatmeal,
     isVegetarian: true
   },
   {
@@ -66,7 +77,7 @@ export const recipesList = [
     category: 'Обід',
     cookingTime: 40,
     ingredientsCount: 8,
-    image: '',
+    image: imgPumpkinSoup,
     isVegetarian: true
   },
   {
@@ -75,7 +86,7 @@ export const recipesList = [
     category: 'Вечеря',
     cookingTime: 30,
     ingredientsCount: 6,
-    image: '',
+    image: imgSalmon,
     isVegetarian: false
   },
   {
@@ -84,7 +95,7 @@ export const recipesList = [
     category: 'Десерт',
     cookingTime: 65,
     ingredientsCount: 10,
-    image: '',
+    image: imgLvivCheesecake,
     isVegetarian: true
   },
   {
@@ -93,7 +104,7 @@ export const recipesList = [
     category: 'Сніданок',
     cookingTime: 25,
     ingredientsCount: 8,
-    image: '',
+    image: imgShakshuka,
     isVegetarian: true
   },
   {
@@ -102,7 +113,7 @@ export const recipesList = [
     category: 'Обід',
     cookingTime: 45,
     ingredientsCount: 7,
-    image: '',
+    image: imgBanosh,
     isVegetarian: false
   },
   {
@@ -111,7 +122,7 @@ export const recipesList = [
     category: 'Вечеря',
     cookingTime: 25,
     ingredientsCount: 8,
-    image: '',
+    image: imgPasta,
     isVegetarian: true
   },
   {
@@ -120,7 +131,7 @@ export const recipesList = [
     category: 'Десерт',
     cookingTime: 80,
     ingredientsCount: 11,
-    image: '',
+    image: imgMedovik,
     isVegetarian: true
   }
 ]
