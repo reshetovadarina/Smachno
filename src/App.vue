@@ -86,9 +86,17 @@ const increasePortions = () => {
 }
 
 onMounted(() => {
-  const savedFavorites = JSON.parse(localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]')
-  if (Array.isArray(savedFavorites)) {
-    favoriteIds.value = savedFavorites
+  try {
+    const rawFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY)
+    if (!rawFavorites) return
+
+    const savedFavorites = JSON.parse(rawFavorites)
+    if (Array.isArray(savedFavorites)) {
+      favoriteIds.value = savedFavorites
+    }
+  } catch (error) {
+    console.warn('Не вдалося прочитати обране з localStorage:', error)
+    localStorage.removeItem(FAVORITES_STORAGE_KEY)
   }
 })
 
