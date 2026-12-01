@@ -31,7 +31,7 @@ export const recipesList = [
     title: 'Сирники з ягідним соусом',
     category: 'Сніданок',
     cookingTime: 35,
-    ingredientsCount: 9,
+    ingredientsCount: initialIngredients.length,
     image: imgSyrnyky,
     isVegetarian: true
   },

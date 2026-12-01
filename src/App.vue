@@ -176,7 +176,7 @@ watch(
           </span>
           <span class="meta-item">
             <img :src="iconList" alt="" class="icon-list" />
-            {{ ingredients.length }} інгредієнтів
+            {{ recipeOfDay.ingredientsCount }} інгредієнтів
           </span>
           <span class="meta-item"> {{ portions }} порц. </span>
         </div>
@@ -258,17 +258,16 @@ watch(
       </div>
 
       <div class="timer-column">
-        <div>
-          <button type="button" class="timer-btn" @click="showTimer = !showTimer">
-            {{ showTimer ? 'Сховати таймер' : 'Показати таймер' }}
-          </button>
-        </div>
+        <button type="button" class="timer-btn" @click="showTimer = !showTimer">
+          {{ showTimer ? 'Сховати таймер' : 'Показати таймер' }}
+        </button>
 
         <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
       </div>
     </section>
   </main>
 </template>
+
 <style scoped>
 .app-navbar {
   width: 100%;
