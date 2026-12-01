@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
+import BaseButton from './Base/BaseButton.vue'
 
 import iconPlay from '../icons/play.svg'
 import iconPause from '../icons/pause.svg'
@@ -66,30 +67,29 @@ onUnmounted(() => {
     </div>
 
     <div class="timer-controls">
-      <button
-        type="button"
-        class="timer-btn timer-btn-primary"
+      <BaseButton
+        variant="primary"
+        label="Старт"
+        :icon="iconPlay"
         :disabled="isRunning || secondsLeft === 0"
         @click="startTimer"
-      >
-        <img :src="iconPlay" alt="" class="timer-btn-icon" />
-        <span>Старт</span>
-      </button>
+      />
 
-      <button type="button" class="timer-btn" :disabled="!isRunning" @click="pauseTimer">
-        <img :src="iconPause" alt="" class="timer-btn-icon" />
-        <span>Пауза</span>
-      </button>
+      <BaseButton
+        variant="secondary"
+        label="Пауза"
+        :icon="iconPause"
+        :disabled="!isRunning"
+        @click="pauseTimer"
+      />
 
-      <button
-        type="button"
-        class="timer-btn"
+      <BaseButton
+        variant="secondary"
+        label="Скинути"
+        :icon="iconReset"
         :disabled="!isRunning && secondsLeft === initialMinutes * 60"
         @click="resetTimer"
-      >
-        <img :src="iconReset" alt="" class="timer-btn-icon" />
-        <span>Скинути</span>
-      </button>
+      />
     </div>
   </div>
 </template>
@@ -177,11 +177,6 @@ onUnmounted(() => {
 
 .timer-btn-primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
-}
-
-.timer-btn-icon {
-  width: 14px;
-  height: 14px;
 }
 
 .timer-btn:not(.timer-btn-primary) .timer-btn-icon {

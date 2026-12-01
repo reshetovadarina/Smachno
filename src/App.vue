@@ -4,6 +4,7 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import RecipeCard from './components/RecipeCard.vue'
 import RecipeFilters from './components/RecipeFilters.vue'
 import CookingTimer from './components/CookingTimer.vue'
+import BaseButton from './components/Base/BaseButton.vue'
 
 import iconChefHat from './icons/chef-hat.svg'
 import iconLeaf from './icons/leaf.svg'
@@ -215,9 +216,7 @@ watch(
         <img :src="iconSearch" alt="" class="empty-state-icon" />
         <h3 class="empty-state-title">Такого рецепта ще немає</h3>
         <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
-        <button @click="resetFilters" type="button" class="reset-filters-btn">
-          Скинути фільтри
-        </button>
+        <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
       </div>
     </section>
 
@@ -266,9 +265,13 @@ watch(
       </div>
 
       <div class="timer-column">
-        <button type="button" class="timer-btn" @click="showTimer = !showTimer">
-          {{ showTimer ? 'Сховати таймер' : 'Показати таймер' }}
-        </button>
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          class="timer-toggle-action"
+          :label="showTimer ? 'Сховати таймер' : 'Показати таймер'"
+          @click="showTimer = !showTimer"
+        />
 
         <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
       </div>
@@ -596,22 +599,9 @@ watch(
   gap: 16px;
 }
 
-.timer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  font-family: var(--font-text);
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
+.timer-toggle-action {
   align-self: flex-start;
 }
-
 .empty-state-box {
   width: 100%;
   padding: 64px 24px;
@@ -643,18 +633,6 @@ watch(
   font-size: 0.9rem;
   color: var(--text-muted);
   margin-bottom: 8px;
-}
-
-.reset-filters-btn {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-default);
-  border-radius: 10px;
-  padding: 9px 18px;
-  font-family: var(--font-text);
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 @media (max-width: 1024px) {
