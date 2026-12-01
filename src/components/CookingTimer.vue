@@ -93,6 +93,7 @@ onUnmounted(() => {
     </div>
   </div>
 </template>
+
 <style scoped>
 .cooking-timer {
   background-color: var(--bg-surface);

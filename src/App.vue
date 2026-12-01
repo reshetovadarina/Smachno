@@ -320,7 +320,7 @@ watch(
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 24px;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -332,14 +332,21 @@ watch(
 }
 
 .nav-pill {
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
   padding: 6px 14px;
   border-radius: 9999px;
-  font-size: 0.9rem;
-  font-weight: 500;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  cursor: pointer;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
 }
 
 .nav-pill.is-active {
@@ -418,14 +425,16 @@ watch(
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: 2.1rem;
+  font-size: 32px;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.2;
 }
 
 .hero-desc {
-  font-size: 0.95rem;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 400;
   color: var(--text-muted);
   max-width: 520px;
   line-height: 1.5;
@@ -443,7 +452,7 @@ watch(
 /* Каталог */
 .catalog-heading {
   font-family: var(--font-display);
-  font-size: 1.85rem;
+  font-size: 32px;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 24px;
@@ -451,7 +460,9 @@ watch(
 }
 
 .results-count-text {
-  font-size: 0.85rem;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 400;
   color: var(--text-muted);
   margin-top: 12px;
   margin-bottom: 28px;
@@ -496,7 +507,7 @@ watch(
 
 .ingredients-title {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 22px;
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;

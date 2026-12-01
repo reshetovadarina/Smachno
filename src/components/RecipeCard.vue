@@ -60,6 +60,7 @@ defineEmits(['toggle-favorite'])
     </div>
   </div>
 </template>
+
 <style scoped>
 .recipe-card-vertical {
   background-color: var(--bg-surface);
@@ -147,8 +148,8 @@ defineEmits(['toggle-favorite'])
 
 .card-recipe-title {
   font-family: var(--font-text);
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 550;
   color: var(--text-primary);
   margin: 0;
   line-height: 1.3;

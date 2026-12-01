@@ -86,7 +86,8 @@ body {
   padding: 0;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: var(--font-display);
+  font-family: var(--font-text);
+  font-size: 16px;
   min-height: 100vh;
 }
 
@@ -112,7 +113,8 @@ body {
 }
 
 .category-badge-pill {
-  font-size: 0.75rem;
+  font-family: var(--font-text);
+  font-size: 12px;
   padding: 4px 12px;
   border-radius: 9999px;
   font-weight: 500;
@@ -138,6 +140,8 @@ body {
 }
 
 .meta-item {
+  font-family: var(--font-text);
+  font-size: 0.85rem;
   display: inline-flex;
   align-items: center;
   gap: 6px;
