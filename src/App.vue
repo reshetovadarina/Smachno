@@ -48,6 +48,23 @@ const calculatedIngredients = computed(() =>
   }))
 )
 
+const resultsCountText = computed(() => {
+  const count = filteredRecipes.value.length
+  const lastTwo = count % 100
+  const lastOne = count % 10
+
+  let word = 'рецептів'
+  if (lastTwo < 11 || lastTwo > 14) {
+    if (lastOne === 1) {
+      word = 'рецепт'
+    } else if (lastOne >= 2 && lastOne <= 4) {
+      word = 'рецепти'
+    }
+  }
+
+  return `Знайдено ${count} ${word}`
+})
+
 const filteredRecipes = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
 
@@ -200,7 +217,7 @@ watch(
         v-model:selected-category="selectedCategory"
       />
 
-      <p class="results-count-text">Знайдено {{ filteredRecipes.length }} рецептів</p>
+      <p class="results-count-text">{{ resultsCountText }}</p>
 
       <div v-if="filteredRecipes.length > 0" class="recipes-grid">
         <RecipeCard
