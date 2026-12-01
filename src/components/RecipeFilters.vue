@@ -1,8 +1,8 @@
 <script setup>
 import { useTemplateRef, onMounted } from 'vue'
 import BaseInput from './Base/BaseInput.vue'
+import BaseSelect from './Base/BaseSelect.vue'
 import iconSearch from '../icons/search.svg'
-import iconChevronDown from '../icons/chevron-down.svg'
 
 defineProps({
   searchQuery: {
@@ -16,6 +16,13 @@ defineProps({
 })
 
 defineEmits(['update:searchQuery', 'update:selectedCategory'])
+
+const categoryOptions = [
+  { label: 'Сніданок', value: 'Сніданок' },
+  { label: 'Обід', value: 'Обід' },
+  { label: 'Вечеря', value: 'Вечеря' },
+  { label: 'Десерт', value: 'Десерт' }
+]
 
 const searchInput = useTemplateRef('searchInput')
 
@@ -37,20 +44,14 @@ onMounted(() => {
       />
     </div>
 
-    <div class="select-wrapper">
-      <select
-        :value="selectedCategory"
-        @change="$emit('update:selectedCategory', $event.target.value)"
-        class="category-select"
+    <div class="select-column">
+      <BaseSelect
+        :model-value="selectedCategory"
+        placeholder="Усі категорії"
         aria-label="Категорія"
-      >
-        <option value="">Усі категорії</option>
-        <option value="Сніданок">Сніданок</option>
-        <option value="Обід">Обід</option>
-        <option value="Вечеря">Вечеря</option>
-        <option value="Десерт">Десерт</option>
-      </select>
-      <img :src="iconChevronDown" alt="" class="select-icon-arrow" />
+        :options="categoryOptions"
+        @update:model-value="$emit('update:selectedCategory', $event)"
+      />
     </div>
   </div>
 </template>
@@ -64,43 +65,6 @@ onMounted(() => {
 
 .search-column {
   flex: 1;
-}
-
-.select-wrapper {
-  position: relative;
-  width: 240px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-}
-
-.category-select {
-  width: 100%;
-  padding: 12px 40px 12px 16px;
-  font-family: var(--font-text);
-  font-size: 0.95rem;
-  color: var(--text-primary);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  outline: none;
-  appearance: none;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.category-select:focus {
-  border-color: var(--accent-default);
-}
-
-.select-icon-arrow {
-  position: absolute;
-  right: 14px;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-  opacity: 0.65;
-  filter: var(--icon-filter);
 }
 
 @media (max-width: 768px) {
