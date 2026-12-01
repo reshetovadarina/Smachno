@@ -39,11 +39,7 @@ defineEmits(['toggle-favorite'])
       <div class="badge-row">
         <span class="category-badge-pill type-breakfast">{{ recipe.category }}</span>
 
-        <span
-          v-if="recipe.isVegetarian"
-          class="category-badge-pill"
-          :class="{ 'type-veg': recipe.isVegetarian }"
-        >
+        <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
           <img :src="iconLeaf" alt="Листочок" class="icon-leaf" />
           Вегетаріанська
         </span>
