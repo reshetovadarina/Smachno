@@ -64,3 +64,105 @@ defineEmits(['toggle-favorite'])
     </div>
   </div>
 </template>
+<style scoped>
+.recipe-card-vertical {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.recipe-card-vertical:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(36, 25, 17, 0.08);
+}
+
+.card-media-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, var(--image-placeholder-a), var(--image-placeholder-b));
+}
+
+.recipe-main-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-placeholder-box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-utensils-icon {
+  width: 32px;
+  height: 32px;
+  opacity: 0.4;
+  filter: var(--icon-filter);
+}
+
+.card-favorite-action {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s;
+}
+
+.card-favorite-action:hover {
+  transform: scale(1.06);
+}
+
+.icon-heart {
+  width: 16px;
+  height: 16px;
+}
+
+.card-favorite-action:not(.is-favorite) .icon-heart {
+  filter: var(--icon-filter);
+}
+
+.card-body-details {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-recipe-title {
+  font-family: var(--font-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.card-meta-info-row {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+</style>

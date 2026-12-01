@@ -93,3 +93,98 @@ onUnmounted(() => {
     </div>
   </div>
 </template>
+<style scoped>
+.cooking-timer {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--accent-default);
+  border-radius: 16px;
+  padding: 20px 24px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.timer-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timer-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.timer-done-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background-color: var(--veg-soft);
+  color: var(--veg-default);
+}
+
+.timer-display {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 700;
+  color: var(--accent-default);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.timer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
+}
+
+.timer-btn:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.timer-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.timer-btn-primary {
+  background-color: var(--accent-default);
+  color: var(--text-on-accent);
+  border-color: var(--accent-default);
+}
+
+.timer-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.timer-btn-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.timer-btn:not(.timer-btn-primary) .timer-btn-icon {
+  filter: var(--icon-filter);
+}
+</style>
