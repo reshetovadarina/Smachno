@@ -29,7 +29,7 @@ defineEmits(['toggle-favorite'])
         :class="{ 'is-favorite': isFavorite }"
         :aria-label="isFavorite ? 'Видалити з обраного' : 'В обране'"
         title="В обране"
-        @click="$emit('toggle-favorite', recipe.id)"
+        @click.stop="$emit('toggle-favorite', recipe.id)"
       >
         <img :src="isFavorite ? iconHeartFilled : iconHeart" alt="В обране" class="icon-heart" />
       </button>

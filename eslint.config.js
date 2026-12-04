@@ -1,9 +1,14 @@
-import js from "@eslint/js";
-import globals from "globals";
-import eslintReact from "@eslint-react/eslint-plugin";
-import { defineConfig } from "eslint/config";
+import js from '@eslint/js'
+import globals from 'globals'
+import pluginVue from 'eslint-plugin-vue'
+import { defineConfig } from 'eslint/config'
 
 export default defineConfig([
-  { files: ["**/*.{js,mjs,cjs,jsx}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: globals.browser } },
-  eslintReact.configs.recommended,
-]);
+  {
+    files: ['**/*.{js,mjs,cjs,vue}'],
+    plugins: { js },
+    extends: ['js/recommended'],
+    languageOptions: { globals: globals.browser }
+  },
+  { files: ['**/*.{js,mjs,cjs,vue}'], extends: [pluginVue.configs['flat/essential']] }
+])

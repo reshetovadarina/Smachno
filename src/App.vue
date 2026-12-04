@@ -5,6 +5,7 @@ import RecipeCard from './components/RecipeCard.vue'
 import RecipeFilters from './components/RecipeFilters.vue'
 import CookingTimer from './components/CookingTimer.vue'
 import BaseButton from './components/Base/BaseButton.vue'
+import BaseModal from './components/Base/BaseModal.vue'
 
 import iconChefHat from './icons/chef-hat.svg'
 import iconLeaf from './icons/leaf.svg'
@@ -13,6 +14,8 @@ import iconList from './icons/list.svg'
 import iconSearch from './icons/search.svg'
 import iconSun from './icons/sun.svg'
 import iconMoon from './icons/moon.svg'
+import iconHeart from './icons/heart.svg'
+import iconHeartFilled from './icons/heart-filled.svg'
 
 import { RECIPE_OF_DAY_ID, initialIngredients, recipesList } from './data/recipes.js'
 
@@ -25,6 +28,7 @@ const searchQuery = ref('')
 const selectedCategory = ref('')
 const favoriteIds = ref([])
 const showTimer = ref(true)
+const selectedRecipe = ref(null)
 
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
@@ -101,6 +105,14 @@ const decreasePortions = () => {
 
 const increasePortions = () => {
   portions.value++
+}
+
+const openRecipeModal = (recipe) => {
+  selectedRecipe.value = recipe
+}
+
+const closeRecipeModal = () => {
+  selectedRecipe.value = null
 }
 
 onMounted(() => {
@@ -226,6 +238,7 @@ watch(
           :recipe="recipe"
           :is-favorite="favoriteIds.includes(recipe.id)"
           @toggle-favorite="toggleFavorite"
+          @click="openRecipeModal(recipe)"
         />
       </div>
 
@@ -293,6 +306,51 @@ watch(
         <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
       </div>
     </section>
+
+    <BaseModal v-if="selectedRecipe" @close="closeRecipeModal">
+      <template #header>
+        {{ selectedRecipe.title }}
+      </template>
+
+      <div class="modal-recipe-body">
+        <div class="modal-meta-line">
+          <span class="category-badge-pill type-breakfast">{{ selectedRecipe.category }}</span>
+          <span v-if="selectedRecipe.isVegetarian" class="category-badge-pill type-veg">
+            <img :src="iconLeaf" alt="" class="icon-leaf" />
+            Вегетаріанська
+          </span>
+          <span class="meta-item">
+            <img :src="iconClock" alt="" class="icon-clock" />
+            {{ selectedRecipe.cookingTime }} хв
+          </span>
+          <span class="meta-item">
+            <img :src="iconList" alt="" class="icon-list" />
+            {{ selectedRecipe.ingredientsCount }} інгредієнтів
+          </span>
+        </div>
+
+        <h4 class="modal-subtitle">Інгредієнти ({{ portions }} порц.)</h4>
+        <ul class="ingredients-list">
+          <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
+            <div class="ingredient-name-wrapper">
+              <span class="ingredient-dot"></span>
+              <span class="ingredient-name">{{ item.name }}</span>
+            </div>
+            <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <template #footer>
+        <BaseButton variant="secondary" label="Закрити" @click="closeRecipeModal" />
+        <BaseButton
+          variant="primary"
+          :icon="favoriteIds.includes(selectedRecipe.id) ? iconHeartFilled : iconHeart"
+          :label="favoriteIds.includes(selectedRecipe.id) ? 'В обраному' : 'В обране'"
+          @click="toggleFavorite(selectedRecipe.id)"
+        />
+      </template>
+    </BaseModal>
   </main>
 </template>
 
@@ -687,5 +745,28 @@ watch(
     grid-template-columns: 1fr;
     gap: 24px;
   }
+}
+
+.modal-recipe-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.modal-subtitle {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 4px;
 }
 </style>
