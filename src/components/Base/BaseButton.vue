@@ -25,6 +25,10 @@ defineProps({
   disabled: {
     type: Boolean,
     default: false
+  },
+  heartActive: {
+    type: Boolean,
+    default: false
   }
 })
 </script>
@@ -41,7 +45,10 @@ defineProps({
       :src="icon"
       alt=""
       class="base-btn-icon"
-      :class="{ 'is-primary-icon': variant === 'primary' }"
+      :class="{
+        'is-primary-icon': variant === 'primary' && !heartActive,
+        'is-dark-icon': heartActive
+      }"
     />
     <span v-if="label">{{ label }}</span>
   </button>
@@ -124,5 +131,9 @@ defineProps({
 
 .is-primary-icon {
   filter: brightness(0) invert(1);
+}
+
+.is-dark-icon {
+  filter: brightness(0);
 }
 </style>

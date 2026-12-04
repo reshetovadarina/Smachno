@@ -15,9 +15,8 @@ import iconSearch from './icons/search.svg'
 import iconSun from './icons/sun.svg'
 import iconMoon from './icons/moon.svg'
 import iconHeart from './icons/heart.svg'
-import iconHeartFilled from './icons/heart-filled.svg'
 
-import { RECIPE_OF_DAY_ID, initialIngredients, recipesList } from './data/recipes.js'
+import { RECIPE_OF_DAY_ID, initialIngredients, initialSteps, recipesList } from './data/recipes.js'
 
 const THEME_STORAGE_KEY = 'smachno-theme'
 const PORTIONS_STORAGE_KEY = 'smachno-portions'
@@ -29,6 +28,7 @@ const selectedCategory = ref('')
 const favoriteIds = ref([])
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
+const steps = reactive([...initialSteps])
 
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
@@ -36,6 +36,12 @@ const portions = ref(savedPortions >= 1 ? savedPortions : 4)
 const recipes = reactive([...recipesList])
 const recipeOfDay = ref(recipesList.find((recipe) => recipe.id === RECIPE_OF_DAY_ID))
 const ingredients = reactive([...initialIngredients])
+
+const modalIngredients = computed(() => calculatedIngredients.value.slice(0, 6))
+const remainingIngredientsCount = computed(() =>
+  Math.max(0, calculatedIngredients.value.length - 6)
+)
+const modalSteps = computed(() => steps.slice(0, 3))
 
 const themeToggle = computed(() =>
   isDark.value
@@ -312,26 +318,21 @@ watch(
         {{ selectedRecipe.title }}
       </template>
 
-      <div class="modal-recipe-body">
-        <div class="modal-meta-line">
+      <div class="modal-recipe-content">
+        <div class="modal-meta-row">
           <span class="category-badge-pill type-breakfast">{{ selectedRecipe.category }}</span>
           <span v-if="selectedRecipe.isVegetarian" class="category-badge-pill type-veg">
             <img :src="iconLeaf" alt="" class="icon-leaf" />
             Вегетаріанська
           </span>
-          <span class="meta-item">
-            <img :src="iconClock" alt="" class="icon-clock" />
-            {{ selectedRecipe.cookingTime }} хв
-          </span>
-          <span class="meta-item">
-            <img :src="iconList" alt="" class="icon-list" />
-            {{ selectedRecipe.ingredientsCount }} інгредієнтів
-          </span>
+          <span class="meta-item">{{ selectedRecipe.cookingTime }} хв</span>
+          <span class="meta-item">· {{ selectedRecipe.ingredientsCount }} інгредієнтів</span>
+          <span class="meta-item">· {{ portions }} порції</span>
         </div>
 
-        <h4 class="modal-subtitle">Інгредієнти ({{ portions }} порц.)</h4>
+        <h4 class="modal-section-title">Інгредієнти</h4>
         <ul class="ingredients-list">
-          <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
+          <li v-for="item in modalIngredients" :key="item.id" class="ingredient-item">
             <div class="ingredient-name-wrapper">
               <span class="ingredient-dot"></span>
               <span class="ingredient-name">{{ item.name }}</span>
@@ -339,16 +340,32 @@ watch(
             <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
           </li>
         </ul>
-      </div>
 
+        <p v-if="remainingIngredientsCount > 0" class="modal-more-hint">
+          + ще {{ remainingIngredientsCount }} інгредієнти на сторінці рецепта
+        </p>
+
+        <h4 class="modal-section-title">Приготування</h4>
+        <ol class="modal-steps-list">
+          <li v-for="(step, index) in modalSteps" :key="index" class="modal-step-item">
+            <span class="modal-step-number">{{ index + 1 }}</span>
+            <span class="modal-step-text">{{ step }}</span>
+          </li>
+        </ol>
+      </div>
       <template #footer>
-        <BaseButton variant="secondary" label="Закрити" @click="closeRecipeModal" />
-        <BaseButton
-          variant="primary"
-          :icon="favoriteIds.includes(selectedRecipe.id) ? iconHeartFilled : iconHeart"
-          :label="favoriteIds.includes(selectedRecipe.id) ? 'В обраному' : 'В обране'"
-          @click="toggleFavorite(selectedRecipe.id)"
-        />
+        <BaseButton variant="ghost" label="Відкрити сторінку рецепта" @click="closeRecipeModal" />
+
+        <div class="modal-footer-right">
+          <BaseButton variant="secondary" label="Закрити" @click="closeRecipeModal" />
+          <BaseButton
+            variant="primary"
+            :heart-active="favoriteIds.includes(selectedRecipe.id)"
+            :icon="iconHeart"
+            :label="favoriteIds.includes(selectedRecipe.id) ? 'В обраному' : 'В обране'"
+            @click="toggleFavorite(selectedRecipe.id)"
+          />
+        </div>
       </template>
     </BaseModal>
   </main>
@@ -768,5 +785,70 @@ watch(
   font-weight: 700;
   color: var(--text-primary);
   margin-top: 4px;
+}
+
+.modal-recipe-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.modal-section-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 6px;
+}
+
+.modal-more-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.modal-steps-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.modal-step-number {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  color: var(--accent-default);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.modal-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 </style>

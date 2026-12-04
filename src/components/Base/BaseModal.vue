@@ -125,11 +125,10 @@ onUnmounted(() => {
 }
 
 .base-modal-footer {
-  padding: 16px 28px;
-  border-top: 1px solid var(--border-default);
+  padding: 16px 28px 24px;
   background-color: var(--bg-surface);
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
