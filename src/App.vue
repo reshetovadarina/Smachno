@@ -24,7 +24,9 @@ const THEME_STORAGE_KEY = 'smachno-theme'
 const PORTIONS_STORAGE_KEY = 'smachno-portions'
 const FAVORITES_STORAGE_KEY = 'smachno-favorites'
 const VIEW_MODE_STORAGE_KEY = 'smachno-view-mode'
+const PAGE_STORAGE_KEY = 'smachno-active-page'
 
+const savedPage = localStorage.getItem(PAGE_STORAGE_KEY)
 const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
 const savedViewMode = localStorage.getItem(VIEW_MODE_STORAGE_KEY)
 const viewMode = ref(savedViewMode === 'list' ? 'list' : 'grid')
@@ -33,7 +35,7 @@ const selectedCategory = ref('')
 const favoriteIds = ref([])
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
-const activePage = ref('catalog')
+const activePage = ref(['catalog', 'favorites', 'add'].includes(savedPage) ? savedPage : 'catalog')
 
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
@@ -187,6 +189,10 @@ watch(
 
 watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
+})
+
+watch(activePage, (newPage) => {
+  localStorage.setItem(PAGE_STORAGE_KEY, newPage)
 })
 </script>
 
@@ -392,17 +398,6 @@ watch(viewMode, (newMode) => {
           />
 
           <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
-
-          <div v-if="recipeOfDay?.steps" class="cooking-steps-block">
-            <h3 class="cooking-steps-heading">Приготування</h3>
-
-            <ol class="cooking-steps-list">
-              <li v-for="(step, index) in recipeOfDay.steps" :key="index" class="cooking-step-row">
-                <span class="cooking-step-badge">{{ index + 1 }}</span>
-                <span class="cooking-step-desc">{{ step }}</span>
-              </li>
-            </ol>
-          </div>
         </div>
       </section>
     </template>

@@ -1,11 +1,9 @@
 <script setup>
 import iconChevronDown from '../../icons/chevron-down.svg'
 
+const model = defineModel({ type: [String, Number], default: '' })
+
 defineProps({
-  modelValue: {
-    type: [String, Number],
-    default: ''
-  },
   label: {
     type: String,
     default: ''
@@ -27,8 +25,6 @@ defineProps({
     default: false
   }
 })
-
-defineEmits(['update:modelValue'])
 </script>
 
 <template>
@@ -39,11 +35,10 @@ defineEmits(['update:modelValue'])
 
     <div class="base-select-wrapper">
       <select
-        :value="modelValue"
+        v-model="model"
         :disabled="disabled"
         :aria-label="ariaLabel || label"
         class="base-select-field"
-        @change="$emit('update:modelValue', $event.target.value)"
       >
         <option v-if="placeholder" value="">
           {{ placeholder }}

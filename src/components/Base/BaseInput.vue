@@ -2,11 +2,9 @@
 import { useTemplateRef } from 'vue'
 import iconClose from '../../icons/close.svg'
 
+const model = defineModel({ type: [String, Number], default: '' })
+
 defineProps({
-  modelValue: {
-    type: [String, Number],
-    default: ''
-  },
   label: {
     type: String,
     default: ''
@@ -37,8 +35,6 @@ defineProps({
   }
 })
 
-defineEmits(['update:modelValue'])
-
 const inputRef = useTemplateRef('inputRef')
 
 const focus = () => {
@@ -47,7 +43,6 @@ const focus = () => {
 
 defineExpose({ focus })
 </script>
-
 <template>
   <div class="base-input-group">
     <label v-if="label" class="base-input-label">
@@ -59,32 +54,33 @@ defineExpose({ focus })
 
       <input
         ref="inputRef"
-        :value="modelValue"
+        v-model="model"
         :type="type"
         :placeholder="placeholder"
         :disabled="disabled"
         class="base-input-field"
         :class="{
           'has-left-icon': icon,
-          'has-clear-btn': clearable && modelValue,
+          'has-clear-btn': clearable && model,
           'has-error': error
         }"
-        @input="$emit('update:modelValue', $event.target.value)"
       />
 
       <button
-        v-if="clearable && modelValue"
+        v-if="clearable && model"
         type="button"
         class="base-input-clear"
         aria-label="Очистити поле"
-        @click="$emit('update:modelValue', '')"
+        @click="model = ''"
       >
         <img :src="iconClose" alt="" class="base-input-icon-close" />
       </button>
     </div>
+
     <span v-if="error" class="base-input-error-text">{{ error }}</span>
   </div>
 </template>
+
 <style scoped>
 .base-input-group {
   display: flex;

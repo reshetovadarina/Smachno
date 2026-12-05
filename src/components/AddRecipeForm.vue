@@ -1,14 +1,16 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import BaseButton from './Base/BaseButton.vue'
 
 import iconAlert from '../icons/alert-triangle.svg'
-import iconPlus from '../icons/plus.svg'
 import iconTrash from '../icons/trash.svg'
+import iconPlus from '../icons/plus.svg'
 
 const emit = defineEmits(['add-recipe', 'cancel'])
+
+const DRAFT_STORAGE_KEY = 'smachno-add-recipe-draft'
 
 const categoryOptions = [
   { label: 'Сніданок', value: 'Сніданок' },
@@ -17,13 +19,25 @@ const categoryOptions = [
   { label: 'Десерт', value: 'Десерт' }
 ]
 
-const title = ref('')
-const category = ref('Сніданок')
-const cookingTime = ref(0)
-const isVegetarian = ref(true)
-const stepsText = ref('')
+const savedDraft = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY)) || {}
+  } catch {
+    return {}
+  }
+})()
 
-const ingredients = ref([{ id: 1, name: '', amount: '' }])
+const title = ref(savedDraft.title || '')
+const category = ref(savedDraft.category || 'Сніданок')
+const cookingTime = ref(savedDraft.cookingTime ?? 0)
+const isVegetarian = ref(savedDraft.isVegetarian ?? true)
+const stepsText = ref(savedDraft.stepsText || '')
+
+const ingredients = ref(
+  Array.isArray(savedDraft.ingredients) && savedDraft.ingredients.length > 0
+    ? savedDraft.ingredients
+    : [{ id: 1, name: '', amount: '' }]
+)
 
 const errors = ref({
   title: '',
@@ -40,11 +54,9 @@ const validationBannerText = computed(() => {
   return `${count} полів`
 })
 
-const handleIngredientInput = (index, field, value) => {
-  ingredients.value[index][field] = value
-
+const checkAutoAddIngredient = () => {
   const lastRow = ingredients.value[ingredients.value.length - 1]
-  if (lastRow.name.trim() !== '' || lastRow.amount.trim() !== '') {
+  if (lastRow.name.trim() !== '' || String(lastRow.amount).trim() !== '') {
     ingredients.value.push({
       id: Date.now() + Math.random(),
       name: '',
@@ -71,6 +83,11 @@ const parseAmount = (rawAmount) => {
     }
   }
   return { amountPerPortion: 1, unit: trimmed }
+}
+
+const handleCancel = () => {
+  localStorage.removeItem(DRAFT_STORAGE_KEY)
+  emit('cancel')
 }
 
 const handleSubmit = () => {
@@ -123,8 +140,27 @@ const handleSubmit = () => {
         : ['Підготуйте інгредієнти та приготуйте страву до готовності.']
   }
 
+  localStorage.removeItem(DRAFT_STORAGE_KEY)
   emit('add-recipe', newRecipe)
 }
+
+watch(
+  [title, category, cookingTime, isVegetarian, ingredients, stepsText],
+  () => {
+    localStorage.setItem(
+      DRAFT_STORAGE_KEY,
+      JSON.stringify({
+        title: title.value,
+        category: category.value,
+        cookingTime: cookingTime.value,
+        isVegetarian: isVegetarian.value,
+        ingredients: ingredients.value,
+        stepsText: stepsText.value
+      })
+    )
+  },
+  { deep: true }
+)
 </script>
 
 <template>
@@ -143,28 +179,21 @@ const handleSubmit = () => {
 
     <form class="form-single-card" @submit.prevent="handleSubmit">
       <BaseInput
-        :model-value="title"
+        v-model="title"
         label="Назва рецепта *"
         placeholder="Наприклад, борщ"
         :error="errors.title"
-        @update:model-value="title = $event"
       />
 
       <div class="form-two-cols">
-        <BaseSelect
-          :model-value="category"
-          label="Категорія"
-          :options="categoryOptions"
-          @update:model-value="category = $event"
-        />
+        <BaseSelect v-model="category" label="Категорія" :options="categoryOptions" />
 
         <BaseInput
-          :model-value="cookingTime"
+          v-model="cookingTime"
           type="number"
           label="Час приготування, хв *"
           placeholder="0"
           :error="errors.cookingTime"
-          @update:model-value="cookingTime = $event"
         />
       </div>
 
@@ -182,18 +211,18 @@ const handleSubmit = () => {
         <div class="ingredients-rows">
           <div v-for="(item, index) in ingredients" :key="item.id" class="ingredient-pair-row">
             <BaseInput
-              :model-value="item.name"
+              v-model="item.name"
               :placeholder="
                 index === ingredients.length - 1 ? 'Наприклад, борошно' : 'Назва продукту'
               "
               :error="index === ingredients.length - 1 ? errors.ingredients : ''"
-              @update:model-value="handleIngredientInput(index, 'name', $event)"
+              @update:model-value="checkAutoAddIngredient"
             />
 
             <BaseInput
-              :model-value="item.amount"
+              v-model="item.amount"
               placeholder="Кількість"
-              @update:model-value="handleIngredientInput(index, 'amount', $event)"
+              @update:model-value="checkAutoAddIngredient"
             />
 
             <button
@@ -222,7 +251,7 @@ const handleSubmit = () => {
       </div>
 
       <div class="form-actions-row">
-        <BaseButton variant="ghost" label="Скасувати" @click="$emit('cancel')" />
+        <BaseButton variant="ghost" label="Скасувати" @click="handleCancel" />
         <BaseButton type="submit" variant="primary" :icon="iconPlus" label="Зберегти рецепт" />
       </div>
     </form>

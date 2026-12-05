@@ -4,18 +4,8 @@ import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import iconSearch from '../icons/search.svg'
 
-defineProps({
-  searchQuery: {
-    type: String,
-    default: ''
-  },
-  selectedCategory: {
-    type: String,
-    default: ''
-  }
-})
-
-defineEmits(['update:searchQuery', 'update:selectedCategory'])
+const searchQuery = defineModel('searchQuery', { type: String, default: '' })
+const selectedCategory = defineModel('selectedCategory', { type: String, default: '' })
 
 const categoryOptions = [
   { label: 'Сніданок', value: 'Сніданок' },
@@ -36,21 +26,19 @@ onMounted(() => {
     <div class="search-column">
       <BaseInput
         ref="searchInput"
-        :model-value="searchQuery"
+        v-model="searchQuery"
         :icon="iconSearch"
         placeholder="Пошук рецепта за назвою"
         clearable
-        @update:model-value="$emit('update:searchQuery', $event)"
       />
     </div>
 
     <div class="select-column">
       <BaseSelect
-        :model-value="selectedCategory"
+        v-model="selectedCategory"
         placeholder="Усі категорії"
         aria-label="Категорія"
         :options="categoryOptions"
-        @update:model-value="$emit('update:selectedCategory', $event)"
       />
     </div>
   </div>
