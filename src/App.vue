@@ -25,6 +25,7 @@ const PORTIONS_STORAGE_KEY = 'smachno-portions'
 const FAVORITES_STORAGE_KEY = 'smachno-favorites'
 const VIEW_MODE_STORAGE_KEY = 'smachno-view-mode'
 const PAGE_STORAGE_KEY = 'smachno-active-page'
+const CUSTOM_RECIPES_STORAGE_KEY = 'smachno-custom-recipes'
 
 const savedPage = localStorage.getItem(PAGE_STORAGE_KEY)
 const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
@@ -40,7 +41,17 @@ const activePage = ref(['catalog', 'favorites', 'add'].includes(savedPage) ? sav
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
 
-const recipes = reactive([...recipesList])
+const savedCustomRecipes = (() => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+})()
+
+const recipes = reactive([...savedCustomRecipes, ...recipesList])
+
 const recipeOfDay = ref(recipesList.find((recipe) => recipe.id === RECIPE_OF_DAY_ID))
 
 const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
@@ -144,6 +155,10 @@ const closeRecipeModal = () => {
 
 const handleAddRecipe = (newRecipe) => {
   recipes.unshift(newRecipe)
+
+  const customOnly = recipes.filter((item) => !recipesList.some((base) => base.id === item.id))
+  localStorage.setItem(CUSTOM_RECIPES_STORAGE_KEY, JSON.stringify(customOnly))
+
   activePage.value = 'catalog'
 }
 
