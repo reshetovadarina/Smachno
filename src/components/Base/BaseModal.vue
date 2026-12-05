@@ -83,7 +83,7 @@ onUnmounted(() => {
 .base-modal-header-content {
   flex: 1;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 22px;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.25;
@@ -121,6 +121,7 @@ onUnmounted(() => {
   padding: 0 28px 24px;
   overflow-y: auto;
   font-family: var(--font-text);
+  font-size: 16px;
   color: var(--text-primary);
 }
 

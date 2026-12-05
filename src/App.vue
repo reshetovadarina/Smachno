@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
-
-import RecipeCard from './components/RecipeCard.vue'
+import RecipeGrid from './components/RecipeGrid.vue'
+import RecipeList from './components/RecipeList.vue'
 import RecipeFilters from './components/RecipeFilters.vue'
 import CookingTimer from './components/CookingTimer.vue'
 import BaseButton from './components/Base/BaseButton.vue'
@@ -15,14 +15,18 @@ import iconSearch from './icons/search.svg'
 import iconSun from './icons/sun.svg'
 import iconMoon from './icons/moon.svg'
 import iconHeart from './icons/heart.svg'
+import iconGrid from './icons/grid.svg'
 
 import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
 
 const THEME_STORAGE_KEY = 'smachno-theme'
 const PORTIONS_STORAGE_KEY = 'smachno-portions'
 const FAVORITES_STORAGE_KEY = 'smachno-favorites'
+const VIEW_MODE_STORAGE_KEY = 'smachno-view-mode'
 
 const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
+const savedViewMode = localStorage.getItem(VIEW_MODE_STORAGE_KEY)
+const viewMode = ref(savedViewMode === 'list' ? 'list' : 'grid')
 const searchQuery = ref('')
 const selectedCategory = ref('')
 const favoriteIds = ref([])
@@ -35,6 +39,8 @@ const portions = ref(savedPortions >= 1 ? savedPortions : 4)
 const recipes = reactive([...recipesList])
 const recipeOfDay = ref(recipesList.find((recipe) => recipe.id === RECIPE_OF_DAY_ID))
 
+const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
+
 const modalCalculatedIngredients = computed(() =>
   (selectedRecipe.value?.ingredients || []).map((ingredient) => ({
     ...ingredient,
@@ -43,6 +49,7 @@ const modalCalculatedIngredients = computed(() =>
 )
 
 const modalIngredients = computed(() => modalCalculatedIngredients.value.slice(0, 6))
+
 const remainingIngredientsCount = computed(() =>
   Math.max(0, modalCalculatedIngredients.value.length - 6)
 )
@@ -169,6 +176,10 @@ watch(
   },
   { deep: true }
 )
+
+watch(viewMode, (newMode) => {
+  localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
+})
 </script>
 
 <template>
@@ -239,23 +250,47 @@ watch(
     <section>
       <h2 class="catalog-heading">Каталог рецептів</h2>
 
-      <RecipeFilters
-        v-model:search-query="searchQuery"
-        v-model:selected-category="selectedCategory"
-      />
+      <div class="catalog-controls-bar">
+        <div class="catalog-filters-grow">
+          <RecipeFilters
+            v-model:search-query="searchQuery"
+            v-model:selected-category="selectedCategory"
+          />
+        </div>
+
+        <div class="view-mode-switcher" role="group" aria-label="Вигляд списку">
+          <button
+            type="button"
+            class="view-mode-btn"
+            :class="{ 'is-active': viewMode === 'grid' }"
+            aria-label="Сітка"
+            @click="viewMode = 'grid'"
+          >
+            <img :src="iconGrid" alt="" class="view-mode-icon" />
+          </button>
+
+          <button
+            type="button"
+            class="view-mode-btn"
+            :class="{ 'is-active': viewMode === 'list' }"
+            aria-label="Список"
+            @click="viewMode = 'list'"
+          >
+            <img :src="iconList" alt="" class="view-mode-icon" />
+          </button>
+        </div>
+      </div>
 
       <p class="results-count-text">{{ resultsCountText }}</p>
 
-      <div v-if="filteredRecipes.length > 0" class="recipes-grid">
-        <RecipeCard
-          v-for="recipe in filteredRecipes"
-          :key="recipe.id"
-          :recipe="recipe"
-          :is-favorite="favoriteIds.includes(recipe.id)"
-          @toggle-favorite="toggleFavorite"
-          @click="openRecipeModal(recipe)"
-        />
-      </div>
+      <component
+        :is="currentViewComponent"
+        v-if="filteredRecipes.length > 0"
+        :recipes="filteredRecipes"
+        :favorite-ids="favoriteIds"
+        @toggle-favorite="toggleFavorite"
+        @select-recipe="openRecipeModal"
+      />
 
       <div v-else class="empty-state-box">
         <img :src="iconSearch" alt="" class="empty-state-icon" />
@@ -569,11 +604,55 @@ watch(
   margin-bottom: 28px;
 }
 
-.recipes-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 28px;
+.catalog-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
+}
+
+.catalog-filters-grow {
+  flex: 1;
+}
+
+.view-mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.view-mode-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.view-mode-btn.is-active {
+  background-color: var(--accent-soft);
+}
+
+.view-mode-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.65;
+  filter: var(--icon-filter);
+}
+
+.view-mode-btn.is-active .view-mode-icon {
+  opacity: 1;
+  filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
 }
 
 /* Віджети інгредієнтів та таймера */
@@ -807,7 +886,8 @@ watch(
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 0.85rem;
+  font-family: var(--font-text);
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -835,7 +915,8 @@ watch(
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 0.9rem;
+  font-family: var(--font-text);
+  font-size: 16px;
   line-height: 1.45;
   color: var(--text-primary);
 }
