@@ -3,7 +3,6 @@ import { ref, computed, watch } from 'vue'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import BaseButton from './Base/BaseButton.vue'
-
 import iconAlert from '../icons/alert-triangle.svg'
 import iconTrash from '../icons/trash.svg'
 import iconPlus from '../icons/plus.svg'
@@ -28,6 +27,7 @@ const savedDraft = (() => {
 })()
 
 const title = ref(savedDraft.title || '')
+const imageUrl = ref(savedDraft.imageUrl || '')
 const category = ref(savedDraft.category || 'Сніданок')
 const cookingTime = ref(savedDraft.cookingTime ?? 0)
 const isVegetarian = ref(savedDraft.isVegetarian ?? true)
@@ -53,6 +53,29 @@ const validationBannerText = computed(() => {
   if (count >= 2 && count <= 4) return `${count} поля`
   return `${count} полів`
 })
+
+const handleFileSelect = (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      const maxWidth = 640
+      const scale = Math.min(1, maxWidth / img.width)
+      canvas.width = img.width * scale
+      canvas.height = img.height * scale
+
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      imageUrl.value = canvas.toDataURL('image/jpeg', 0.8)
+    }
+    img.src = e.target.result
+  }
+  reader.readAsDataURL(file)
+}
 
 const checkAutoAddIngredient = () => {
   const lastRow = ingredients.value[ingredients.value.length - 1]
@@ -131,7 +154,7 @@ const handleSubmit = () => {
     category: category.value,
     cookingTime: time,
     ingredientsCount: parsedIngredients.length,
-    image: '',
+    image: imageUrl.value.trim(),
     isVegetarian: isVegetarian.value,
     ingredients: parsedIngredients,
     steps:
@@ -145,12 +168,13 @@ const handleSubmit = () => {
 }
 
 watch(
-  [title, category, cookingTime, isVegetarian, ingredients, stepsText],
+  [title, imageUrl, category, cookingTime, isVegetarian, ingredients, stepsText],
   () => {
     localStorage.setItem(
       DRAFT_STORAGE_KEY,
       JSON.stringify({
         title: title.value,
+        imageUrl: imageUrl.value,
         category: category.value,
         cookingTime: cookingTime.value,
         isVegetarian: isVegetarian.value,
@@ -172,11 +196,13 @@ watch(
       </p>
     </div>
 
+    <!-- Банер помилки валідації -->
     <div v-if="errorCount > 0" class="validation-banner">
       <img :src="iconAlert" alt="Попередження" class="validation-banner-icon" />
       <span>Перевірте {{ validationBannerText }}, щоб зберегти рецепт</span>
     </div>
 
+    <!-- Єдина біла картка форми -->
     <form class="form-single-card" @submit.prevent="handleSubmit">
       <BaseInput
         v-model="title"
@@ -184,6 +210,35 @@ watch(
         placeholder="Наприклад, борщ"
         :error="errors.title"
       />
+
+      <!-- Фото страви: посилання або завантаження з пристрою -->
+      <div class="image-field-wrapper">
+        <BaseInput
+          v-model="imageUrl"
+          label="Фото страви (посилання або файл із пристрою, необов'язково)"
+          placeholder="https://example.com"
+        />
+
+        <div class="image-upload-controls">
+          <label class="upload-device-btn">
+            <input
+              type="file"
+              accept="image/*"
+              class="hidden-file-input"
+              @change="handleFileSelect"
+            />
+            Обрати фото з пристрою
+          </label>
+
+          <button v-if="imageUrl" type="button" class="remove-photo-btn" @click="imageUrl = ''">
+            Прибрати фото
+          </button>
+        </div>
+
+        <div v-if="imageUrl" class="photo-preview-frame">
+          <img :src="imageUrl" alt="Попередній перегляд страви" class="photo-preview-img" />
+        </div>
+      </div>
 
       <div class="form-two-cols">
         <BaseSelect v-model="category" label="Категорія" :options="categoryOptions" />
@@ -202,6 +257,7 @@ watch(
         <span>Вегетаріанська страва</span>
       </label>
 
+      <!-- Секція інгредієнтів -->
       <div class="ingredients-block">
         <div class="ingredients-top-row">
           <span class="section-field-label">Інгредієнти *</span>
@@ -238,6 +294,7 @@ watch(
         </div>
       </div>
 
+      <!-- Кроки приготування -->
       <div class="steps-block">
         <label class="section-field-label" for="steps-area"> Кроки приготування </label>
         <textarea
@@ -466,6 +523,69 @@ watch(
   align-items: center;
   gap: 12px;
   margin-top: 4px;
+}
+
+.image-field-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.image-upload-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.upload-device-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.upload-device-btn:hover {
+  border-color: var(--accent-default);
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.remove-photo-btn {
+  background: transparent;
+  border: none;
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  color: var(--danger-default);
+  cursor: pointer;
+  padding: 0;
+}
+
+.photo-preview-frame {
+  width: 100%;
+  height: 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+}
+
+.photo-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 @media (max-width: 768px) {
