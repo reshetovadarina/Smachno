@@ -6,6 +6,7 @@ import RecipeFilters from './components/RecipeFilters.vue'
 import CookingTimer from './components/CookingTimer.vue'
 import BaseButton from './components/Base/BaseButton.vue'
 import BaseModal from './components/Base/BaseModal.vue'
+import RecipeDetails from './components/RecipeDetails.vue'
 import AddRecipeForm from './components/AddRecipeForm.vue'
 
 import iconChefHat from './icons/chef-hat.svg'
@@ -37,6 +38,7 @@ const favoriteIds = ref([])
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
 const activePage = ref(['catalog', 'favorites', 'add'].includes(savedPage) ? savedPage : 'catalog')
+const openedRecipe = ref(null)
 
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
@@ -116,6 +118,13 @@ const filteredRecipes = computed(() => {
     return matchesPage && matchesSearch && matchesCategory
   })
 })
+
+const openRecipeDetails = (recipe) => {
+  openedRecipe.value = recipe
+  selectedRecipe.value = null
+  activePage.value = 'details'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 const toggleTheme = () => {
   isDark.value = !isDark.value
@@ -269,6 +278,18 @@ watch(activePage, (newPage) => {
       @add-recipe="handleAddRecipe"
       @cancel="activePage = 'catalog'"
     />
+
+    <RecipeDetails
+      v-else-if="activePage === 'details' && openedRecipe"
+      :recipe="openedRecipe"
+      :portions="portions"
+      :is-favorite="favoriteIds.includes(openedRecipe.id)"
+      @back="activePage = 'catalog'"
+      @toggle-favorite="toggleFavorite"
+      @decrease-portions="decreasePortions"
+      @increase-portions="increasePortions"
+    />
+
     <template v-else>
       <section v-if="activePage === 'catalog' && recipeOfDay" class="hero-recipe-banner">
         <div class="hero-media">
@@ -459,7 +480,11 @@ watch(activePage, (newPage) => {
       </div>
 
       <template #footer>
-        <BaseButton variant="ghost" label="Відкрити сторінку рецепта" @click="closeRecipeModal" />
+        <BaseButton
+          variant="ghost"
+          label="Відкрити сторінку рецепта"
+          @click="openRecipeDetails(selectedRecipe)"
+        />
 
         <div class="modal-footer-right">
           <BaseButton variant="secondary" label="Закрити" @click="closeRecipeModal" />
