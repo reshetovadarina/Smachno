@@ -6,6 +6,7 @@ import RecipeFilters from './components/RecipeFilters.vue'
 import CookingTimer from './components/CookingTimer.vue'
 import BaseButton from './components/Base/BaseButton.vue'
 import BaseModal from './components/Base/BaseModal.vue'
+import AddRecipeForm from './components/AddRecipeForm.vue'
 
 import iconChefHat from './icons/chef-hat.svg'
 import iconLeaf from './icons/leaf.svg'
@@ -32,6 +33,7 @@ const selectedCategory = ref('')
 const favoriteIds = ref([])
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
+const activePage = ref('catalog')
 
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
@@ -95,9 +97,10 @@ const filteredRecipes = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
 
   return recipes.filter((recipe) => {
+    const matchesPage = activePage.value !== 'favorites' || favoriteIds.value.includes(recipe.id)
     const matchesSearch = !query || recipe.title.toLowerCase().includes(query)
     const matchesCategory = !selectedCategory.value || recipe.category === selectedCategory.value
-    return matchesSearch && matchesCategory
+    return matchesPage && matchesSearch && matchesCategory
   })
 })
 
@@ -135,6 +138,11 @@ const openRecipeModal = (recipe) => {
 
 const closeRecipeModal = () => {
   selectedRecipe.value = null
+}
+
+const handleAddRecipe = (newRecipe) => {
+  recipes.unshift(newRecipe)
+  activePage.value = 'catalog'
 }
 
 onMounted(() => {
@@ -193,12 +201,35 @@ watch(viewMode, (newMode) => {
       </div>
 
       <div class="navbar-actions">
-        <span class="nav-pill is-active nav-pill-text">Каталог</span>
-        <span class="nav-pill">
+        <button
+          type="button"
+          class="nav-pill"
+          :class="{ 'is-active': activePage === 'catalog' }"
+          @click="activePage = 'catalog'"
+        >
+          <span class="nav-pill-text">Каталог</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-pill"
+          :class="{ 'is-active': activePage === 'favorites' }"
+          @click="activePage = 'favorites'"
+        >
           <span class="nav-pill-text">Обране</span>
           <span v-if="favoriteIds.length > 0" class="nav-fav-count">{{ favoriteIds.length }}</span>
-        </span>
-        <span class="nav-pill nav-pill-text">Додати рецепт</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-pill"
+          :class="{ 'is-active': activePage === 'add' }"
+          @click="activePage = activePage === 'add' ? 'catalog' : 'add'"
+        >
+          <span class="nav-pill-text">
+            {{ activePage === 'add' ? 'Каталог' : 'Додати рецепт' }}
+          </span>
+        </button>
 
         <button
           @click="toggleTheme"
@@ -211,151 +242,170 @@ watch(viewMode, (newMode) => {
       </div>
     </div>
   </header>
-
   <main class="container">
-    <section v-if="recipeOfDay" class="hero-recipe-banner">
-      <div class="hero-media">
-        <img v-if="recipeOfDay.image" :src="recipeOfDay.image" :alt="recipeOfDay.title" />
-      </div>
-
-      <div class="hero-content">
-        <div class="badge-row">
-          <span class="category-badge-pill hero-badge-day">Рецепт дня</span>
-          <span v-if="recipeOfDay.isVegetarian" class="category-badge-pill type-veg">
-            <img :src="iconLeaf" alt="" class="icon-leaf" />
-            Вегетаріанська
-          </span>
+    <AddRecipeForm
+      v-if="activePage === 'add'"
+      @add-recipe="handleAddRecipe"
+      @cancel="activePage = 'catalog'"
+    />
+    <template v-else>
+      <section v-if="activePage === 'catalog' && recipeOfDay" class="hero-recipe-banner">
+        <div class="hero-media">
+          <img v-if="recipeOfDay.image" :src="recipeOfDay.image" :alt="recipeOfDay.title" />
         </div>
 
-        <h1 class="hero-title">{{ recipeOfDay.title }}</h1>
-        <p class="hero-desc">
-          Ніжні сирники на сковорідці з теплим соусом із заморожених ягід. Готуються з простих
-          продуктів і смакують як удома.
-        </p>
-
-        <div class="hero-meta-row">
-          <span class="meta-item">
-            <img :src="iconClock" alt="" class="icon-clock" />
-            {{ recipeOfDay.cookingTime }} хв
-          </span>
-          <span class="meta-item">
-            <img :src="iconList" alt="" class="icon-list" />
-            {{ recipeOfDay.ingredientsCount }} інгредієнтів
-          </span>
-          <span class="meta-item"> {{ portions }} порц. </span>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="catalog-heading">Каталог рецептів</h2>
-
-      <div class="catalog-controls-bar">
-        <div class="catalog-filters-grow">
-          <RecipeFilters
-            v-model:search-query="searchQuery"
-            v-model:selected-category="selectedCategory"
-          />
-        </div>
-
-        <div class="view-mode-switcher" role="group" aria-label="Вигляд списку">
-          <button
-            type="button"
-            class="view-mode-btn"
-            :class="{ 'is-active': viewMode === 'grid' }"
-            aria-label="Сітка"
-            @click="viewMode = 'grid'"
-          >
-            <img :src="iconGrid" alt="" class="view-mode-icon" />
-          </button>
-
-          <button
-            type="button"
-            class="view-mode-btn"
-            :class="{ 'is-active': viewMode === 'list' }"
-            aria-label="Список"
-            @click="viewMode = 'list'"
-          >
-            <img :src="iconList" alt="" class="view-mode-icon" />
-          </button>
-        </div>
-      </div>
-
-      <p class="results-count-text">{{ resultsCountText }}</p>
-
-      <component
-        :is="currentViewComponent"
-        v-if="filteredRecipes.length > 0"
-        :recipes="filteredRecipes"
-        :favorite-ids="favoriteIds"
-        @toggle-favorite="toggleFavorite"
-        @select-recipe="openRecipeModal"
-      />
-
-      <div v-else class="empty-state-box">
-        <img :src="iconSearch" alt="" class="empty-state-icon" />
-        <h3 class="empty-state-title">Такого рецепта ще немає</h3>
-        <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
-        <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
-      </div>
-    </section>
-
-    <section class="practice-widgets-grid">
-      <div class="ingredients-preview">
-        <div class="ingredients-header">
-          <div>
-            <h3 class="ingredients-title">Інгредієнти</h3>
-            <span class="ingredients-count-badge">{{ ingredientsCountLabel }}</span>
+        <div class="hero-content">
+          <div class="badge-row">
+            <span class="category-badge-pill hero-badge-day">Рецепт дня</span>
+            <span v-if="recipeOfDay.isVegetarian" class="category-badge-pill type-veg">
+              <img :src="iconLeaf" alt="" class="icon-leaf" />
+              Вегетаріанська
+            </span>
           </div>
 
-          <div class="portions-counter">
+          <h1 class="hero-title">{{ recipeOfDay.title }}</h1>
+          <p class="hero-desc">
+            Ніжні сирники на сковорідці з теплим соусом із заморожених ягід. Готуються з простих
+            продуктів і смакують як удома.
+          </p>
+
+          <div class="hero-meta-row">
+            <span class="meta-item">
+              <img :src="iconClock" alt="" class="icon-clock" />
+              {{ recipeOfDay.cookingTime }} хв
+            </span>
+            <span class="meta-item">
+              <img :src="iconList" alt="" class="icon-list" />
+              {{ recipeOfDay.ingredientsCount }} інгредієнтів
+            </span>
+            <span class="meta-item"> {{ portions }} порц. </span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="catalog-heading">
+          {{ activePage === 'favorites' ? 'Обрані рецепти' : 'Каталог рецептів' }}
+        </h2>
+
+        <div class="catalog-controls-bar">
+          <div class="catalog-filters-grow">
+            <RecipeFilters
+              v-model:search-query="searchQuery"
+              v-model:selected-category="selectedCategory"
+            />
+          </div>
+
+          <div class="view-mode-switcher" role="group" aria-label="Вигляд списку">
             <button
-              class="portions-btn"
-              @click="decreasePortions"
-              :disabled="portions <= 1"
-              aria-label="Зменшити кількість порцій"
+              type="button"
+              class="view-mode-btn"
+              :class="{ 'is-active': viewMode === 'grid' }"
+              aria-label="Сітка"
+              @click="viewMode = 'grid'"
             >
-              −
+              <img :src="iconGrid" alt="" class="view-mode-icon" />
             </button>
 
-            <div class="portions-info">
-              <span class="portions-value">{{ portions }}</span>
-              <span class="portions-label">порції</span>
-            </div>
-
             <button
-              class="portions-btn"
-              @click="increasePortions"
-              aria-label="Збільшити кількість порцій"
+              type="button"
+              class="view-mode-btn"
+              :class="{ 'is-active': viewMode === 'list' }"
+              aria-label="Список"
+              @click="viewMode = 'list'"
             >
-              +
+              <img :src="iconList" alt="" class="view-mode-icon" />
             </button>
           </div>
         </div>
 
-        <ul class="ingredients-list">
-          <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
-            <div class="ingredient-name-wrapper">
-              <span class="ingredient-dot"></span>
-              <span class="ingredient-name">{{ item.name }}</span>
-            </div>
-            <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
-          </li>
-        </ul>
-      </div>
+        <p class="results-count-text">{{ resultsCountText }}</p>
 
-      <div class="timer-column">
-        <BaseButton
-          variant="secondary"
-          size="sm"
-          class="timer-toggle-action"
-          :label="showTimer ? 'Сховати таймер' : 'Показати таймер'"
-          @click="showTimer = !showTimer"
+        <component
+          :is="currentViewComponent"
+          v-if="filteredRecipes.length > 0"
+          :recipes="filteredRecipes"
+          :favorite-ids="favoriteIds"
+          @toggle-favorite="toggleFavorite"
+          @select-recipe="openRecipeModal"
         />
 
-        <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
-      </div>
-    </section>
+        <div v-else class="empty-state-box">
+          <img :src="iconSearch" alt="" class="empty-state-icon" />
+          <h3 class="empty-state-title">Такого рецепта ще немає</h3>
+          <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
+          <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
+        </div>
+      </section>
+
+      <section v-if="activePage === 'catalog'" class="practice-widgets-grid">
+        <div class="ingredients-preview">
+          <div class="ingredients-header">
+            <div>
+              <h3 class="ingredients-title">Інгредієнти</h3>
+              <span class="ingredients-count-badge">{{ ingredientsCountLabel }}</span>
+            </div>
+
+            <div class="portions-counter">
+              <button
+                class="portions-btn"
+                @click="decreasePortions"
+                :disabled="portions <= 1"
+                aria-label="Зменшити кількість порцій"
+              >
+                −
+              </button>
+
+              <div class="portions-info">
+                <span class="portions-value">{{ portions }}</span>
+                <span class="portions-label">порції</span>
+              </div>
+
+              <button
+                class="portions-btn"
+                @click="increasePortions"
+                aria-label="Збільшити кількість порцій"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <ul class="ingredients-list">
+            <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
+              <div class="ingredient-name-wrapper">
+                <span class="ingredient-dot"></span>
+                <span class="ingredient-name">{{ item.name }}</span>
+              </div>
+              <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="timer-column">
+          <BaseButton
+            variant="secondary"
+            size="sm"
+            class="timer-toggle-action"
+            :label="showTimer ? 'Сховати таймер' : 'Показати таймер'"
+            @click="showTimer = !showTimer"
+          />
+
+          <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
+
+          <div v-if="recipeOfDay?.steps" class="cooking-steps-block">
+            <h3 class="cooking-steps-heading">Приготування</h3>
+
+            <ol class="cooking-steps-list">
+              <li v-for="(step, index) in recipeOfDay.steps" :key="index" class="cooking-step-row">
+                <span class="cooking-step-badge">{{ index + 1 }}</span>
+                <span class="cooking-step-desc">{{ step }}</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </template>
 
     <BaseModal v-if="selectedRecipe" @close="closeRecipeModal">
       <template #header>
@@ -397,6 +447,7 @@ watch(viewMode, (newMode) => {
           </li>
         </ol>
       </div>
+
       <template #footer>
         <BaseButton variant="ghost" label="Відкрити сторінку рецепта" @click="closeRecipeModal" />
 
@@ -474,11 +525,12 @@ watch(viewMode, (newMode) => {
   line-height: 1.2;
   padding: 6px 14px;
   border-radius: 9999px;
+  border: none;
+  background: transparent;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  cursor: pointer;
   cursor: pointer;
   transition:
     background-color 0.2s,

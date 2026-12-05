@@ -63,6 +63,7 @@ defineEmits(['toggle-favorite'])
     </button>
   </div>
 </template>
+
 <style scoped>
 .recipe-card-horizontal {
   background-color: var(--bg-surface);

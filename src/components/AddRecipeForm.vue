@@ -1,0 +1,448 @@
+<script setup>
+import { ref, computed } from 'vue'
+import BaseInput from './Base/BaseInput.vue'
+import BaseSelect from './Base/BaseSelect.vue'
+import BaseButton from './Base/BaseButton.vue'
+
+import iconAlert from '../icons/alert-triangle.svg'
+import iconPlus from '../icons/plus.svg'
+import iconTrash from '../icons/trash.svg'
+
+const emit = defineEmits(['add-recipe', 'cancel'])
+
+const categoryOptions = [
+  { label: 'Сніданок', value: 'Сніданок' },
+  { label: 'Обід', value: 'Обід' },
+  { label: 'Вечеря', value: 'Вечеря' },
+  { label: 'Десерт', value: 'Десерт' }
+]
+
+const title = ref('')
+const category = ref('Сніданок')
+const cookingTime = ref(0)
+const isVegetarian = ref(true)
+const stepsText = ref('')
+
+const ingredients = ref([{ id: 1, name: '', amount: '' }])
+
+const errors = ref({
+  title: '',
+  cookingTime: '',
+  ingredients: ''
+})
+
+const errorCount = computed(() => Object.values(errors.value).filter(Boolean).length)
+
+const validationBannerText = computed(() => {
+  const count = errorCount.value
+  if (count === 1) return '1 поле'
+  if (count >= 2 && count <= 4) return `${count} поля`
+  return `${count} полів`
+})
+
+const handleIngredientInput = (index, field, value) => {
+  ingredients.value[index][field] = value
+
+  const lastRow = ingredients.value[ingredients.value.length - 1]
+  if (lastRow.name.trim() !== '' || lastRow.amount.trim() !== '') {
+    ingredients.value.push({
+      id: Date.now() + Math.random(),
+      name: '',
+      amount: ''
+    })
+  }
+}
+
+const removeIngredient = (index) => {
+  if (ingredients.value.length > 1) {
+    ingredients.value.splice(index, 1)
+  }
+}
+
+const parseAmount = (rawAmount) => {
+  const trimmed = String(rawAmount).trim()
+  if (!trimmed) return { amountPerPortion: 1, unit: 'шт.' }
+
+  const match = trimmed.match(/^([\d.,]+)\s*(.*)$/)
+  if (match) {
+    return {
+      amountPerPortion: Number(match[1].replace(',', '.')) || 1,
+      unit: match[2].trim() || 'г'
+    }
+  }
+  return { amountPerPortion: 1, unit: trimmed }
+}
+
+const handleSubmit = () => {
+  errors.value = { title: '', cookingTime: '', ingredients: '' }
+
+  if (!title.value.trim()) {
+    errors.value.title = 'Вкажіть назву рецепта'
+  }
+
+  const time = Number(cookingTime.value)
+  if (!time || time <= 0) {
+    errors.value.cookingTime = 'Час має бути більшим за нуль'
+  }
+
+  const filledIngredients = ingredients.value.filter((item) => item.name.trim() !== '')
+
+  if (filledIngredients.length === 0) {
+    errors.value.ingredients = 'Додайте хоча б один інгредієнт'
+  }
+
+  if (errorCount.value > 0) return
+
+  const parsedIngredients = filledIngredients.map((item, idx) => {
+    const { amountPerPortion, unit } = parseAmount(item.amount)
+    return {
+      id: idx + 1,
+      name: item.name.trim(),
+      amountPerPortion,
+      unit
+    }
+  })
+
+  const parsedSteps = stepsText.value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+  const newRecipe = {
+    id: Date.now(),
+    title: title.value.trim(),
+    category: category.value,
+    cookingTime: time,
+    ingredientsCount: parsedIngredients.length,
+    image: '',
+    isVegetarian: isVegetarian.value,
+    ingredients: parsedIngredients,
+    steps:
+      parsedSteps.length > 0
+        ? parsedSteps
+        : ['Підготуйте інгредієнти та приготуйте страву до готовності.']
+  }
+
+  emit('add-recipe', newRecipe)
+}
+</script>
+
+<template>
+  <section class="add-recipe-page">
+    <div class="add-recipe-header">
+      <h1 class="add-recipe-title">Додати свій рецепт</h1>
+      <p class="add-recipe-subtitle">
+        Свої рецепти показуються в каталозі поряд із рецептами з TheMealDB.
+      </p>
+    </div>
+
+    <div v-if="errorCount > 0" class="validation-banner">
+      <img :src="iconAlert" alt="Попередження" class="validation-banner-icon" />
+      <span>Перевірте {{ validationBannerText }}, щоб зберегти рецепт</span>
+    </div>
+
+    <form class="form-single-card" @submit.prevent="handleSubmit">
+      <BaseInput
+        :model-value="title"
+        label="Назва рецепта *"
+        placeholder="Наприклад, борщ"
+        :error="errors.title"
+        @update:model-value="title = $event"
+      />
+
+      <div class="form-two-cols">
+        <BaseSelect
+          :model-value="category"
+          label="Категорія"
+          :options="categoryOptions"
+          @update:model-value="category = $event"
+        />
+
+        <BaseInput
+          :model-value="cookingTime"
+          type="number"
+          label="Час приготування, хв *"
+          placeholder="0"
+          :error="errors.cookingTime"
+          @update:model-value="cookingTime = $event"
+        />
+      </div>
+
+      <label class="veg-checkbox-label">
+        <input v-model="isVegetarian" type="checkbox" class="veg-checkbox-input" />
+        <span>Вегетаріанська страва</span>
+      </label>
+
+      <div class="ingredients-block">
+        <div class="ingredients-top-row">
+          <span class="section-field-label">Інгредієнти *</span>
+          <span class="section-field-hint">Хоча б один інгредієнт</span>
+        </div>
+
+        <div class="ingredients-rows">
+          <div v-for="(item, index) in ingredients" :key="item.id" class="ingredient-pair-row">
+            <BaseInput
+              :model-value="item.name"
+              :placeholder="
+                index === ingredients.length - 1 ? 'Наприклад, борошно' : 'Назва продукту'
+              "
+              :error="index === ingredients.length - 1 ? errors.ingredients : ''"
+              @update:model-value="handleIngredientInput(index, 'name', $event)"
+            />
+
+            <BaseInput
+              :model-value="item.amount"
+              placeholder="Кількість"
+              @update:model-value="handleIngredientInput(index, 'amount', $event)"
+            />
+
+            <button
+              type="button"
+              class="remove-ing-btn"
+              :disabled="ingredients.length <= 1"
+              aria-label="Видалити інгредієнт"
+              @click="removeIngredient(index)"
+            >
+              <img :src="iconTrash" alt="Видалити" class="remove-ing-icon" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps-block">
+        <label class="section-field-label" for="steps-area"> Кроки приготування </label>
+        <textarea
+          id="steps-area"
+          v-model="stepsText"
+          rows="4"
+          class="steps-textarea"
+          placeholder="Кожен крок з нового рядка"
+        ></textarea>
+        <span class="section-field-hint">Кожен рядок стане окремим кроком</span>
+      </div>
+
+      <div class="form-actions-row">
+        <BaseButton variant="ghost" label="Скасувати" @click="$emit('cancel')" />
+        <BaseButton type="submit" variant="primary" :icon="iconPlus" label="Зберегти рецепт" />
+      </div>
+    </form>
+  </section>
+</template>
+
+<style scoped>
+.add-recipe-page {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.add-recipe-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-recipe-title {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.add-recipe-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.validation-banner {
+  background-color: var(--danger-soft);
+  color: var(--danger-default);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.validation-banner-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
+}
+
+.form-single-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 20px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.veg-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.veg-checkbox-input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--veg-default);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ingredients-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredients-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-field-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ingredients-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredient-pair-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 28px;
+  gap: 12px;
+  align-items: start;
+}
+
+.remove-ing-btn {
+  width: 36px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.remove-ing-btn {
+  width: 36px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.remove-ing-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+  filter: var(--icon-filter);
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+}
+
+.remove-ing-btn:hover:not(:disabled) {
+  background-color: var(--danger-soft);
+}
+
+.remove-ing-btn:hover:not(:disabled) .remove-ing-icon {
+  opacity: 1;
+  filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
+}
+
+.remove-ing-btn:disabled {
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.remove-ing-btn:disabled .remove-ing-icon {
+  opacity: 0.45;
+}
+
+.steps-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.steps-textarea {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  color: #241911;
+  background-color: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.steps-textarea::placeholder {
+  color: #706256;
+}
+
+.steps-textarea:focus {
+  border-color: var(--accent-default);
+}
+
+.form-actions-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .form-two-cols,
+  .ingredient-pair-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

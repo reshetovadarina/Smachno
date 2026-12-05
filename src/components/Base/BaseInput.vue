@@ -30,6 +30,10 @@ defineProps({
   disabled: {
     type: Boolean,
     default: false
+  },
+  error: {
+    type: String,
+    default: ''
   }
 })
 
@@ -60,7 +64,11 @@ defineExpose({ focus })
         :placeholder="placeholder"
         :disabled="disabled"
         class="base-input-field"
-        :class="{ 'has-left-icon': icon, 'has-clear-btn': clearable && modelValue }"
+        :class="{
+          'has-left-icon': icon,
+          'has-clear-btn': clearable && modelValue,
+          'has-error': error
+        }"
         @input="$emit('update:modelValue', $event.target.value)"
       />
 
@@ -74,6 +82,7 @@ defineExpose({ focus })
         <img :src="iconClose" alt="" class="base-input-icon-close" />
       </button>
     </div>
+    <span v-if="error" class="base-input-error-text">{{ error }}</span>
   </div>
 </template>
 <style scoped>
@@ -163,5 +172,14 @@ defineExpose({ focus })
 .base-input-icon-close {
   width: 16px;
   height: 16px;
+}
+
+.base-input-field.has-error {
+  border-color: var(--danger-default);
+}
+
+.base-input-error-text {
+  font-size: 0.78rem;
+  color: var(--danger-default);
 }
 </style>
