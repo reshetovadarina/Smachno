@@ -16,7 +16,7 @@ import iconSun from './icons/sun.svg'
 import iconMoon from './icons/moon.svg'
 import iconHeart from './icons/heart.svg'
 
-import { RECIPE_OF_DAY_ID, initialIngredients, initialSteps, recipesList } from './data/recipes.js'
+import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
 
 const THEME_STORAGE_KEY = 'smachno-theme'
 const PORTIONS_STORAGE_KEY = 'smachno-portions'
@@ -28,33 +28,42 @@ const selectedCategory = ref('')
 const favoriteIds = ref([])
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
-const steps = reactive([...initialSteps])
 
 const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
 const portions = ref(savedPortions >= 1 ? savedPortions : 4)
 
 const recipes = reactive([...recipesList])
 const recipeOfDay = ref(recipesList.find((recipe) => recipe.id === RECIPE_OF_DAY_ID))
-const ingredients = reactive([...initialIngredients])
 
-const modalIngredients = computed(() => calculatedIngredients.value.slice(0, 6))
-const remainingIngredientsCount = computed(() =>
-  Math.max(0, calculatedIngredients.value.length - 6)
+const modalCalculatedIngredients = computed(() =>
+  (selectedRecipe.value?.ingredients || []).map((ingredient) => ({
+    ...ingredient,
+    totalAmount: Number((ingredient.amountPerPortion * portions.value).toFixed(2))
+  }))
 )
-const modalSteps = computed(() => steps.slice(0, 3))
+
+const modalIngredients = computed(() => modalCalculatedIngredients.value.slice(0, 6))
+const remainingIngredientsCount = computed(() =>
+  Math.max(0, modalCalculatedIngredients.value.length - 6)
+)
+
+const modalSteps = computed(() =>
+  selectedRecipe.value?.steps ? selectedRecipe.value.steps.slice(0, 3) : []
+)
 
 const themeToggle = computed(() =>
   isDark.value
     ? { icon: iconSun, ariaLabel: 'Увімкнути світлу тему' }
     : { icon: iconMoon, ariaLabel: 'Увімкнути темну тему' }
 )
-
-const ingredientsCountLabel = computed(() => `Інгредієнтів: ${ingredients.length}`)
+const ingredientsCountLabel = computed(
+  () => `Інгредієнтів: ${recipeOfDay.value?.ingredientsCount || 0}`
+)
 
 const calculatedIngredients = computed(() =>
-  ingredients.map((ingredient) => ({
+  (recipeOfDay.value?.ingredients || []).map((ingredient) => ({
     ...ingredient,
-    totalAmount: ingredient.amountPerPortion * portions.value
+    totalAmount: Number((ingredient.amountPerPortion * portions.value).toFixed(2))
   }))
 )
 
