@@ -22,6 +22,7 @@ import BaseModal from './components/Base/BaseModal.vue'
 import RecipeDetails from './components/RecipeDetails.vue'
 import AddRecipeForm from './components/AddRecipeForm.vue'
 import { useFavorites } from './composables/useFavorites.js'
+import { useRecipeFilters } from './composables/useRecipeFilters.js'
 
 import iconChefHat from './icons/chef-hat.svg'
 import iconLeaf from './icons/leaf.svg'
@@ -37,8 +38,6 @@ import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
 const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
 document.documentElement.classList.toggle('dark', isDark.value)
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
-const searchQuery = ref('')
-const selectedCategory = ref('')
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
@@ -49,6 +48,14 @@ const portions = ref(validatePortions(localStorage.getItem(PORTIONS_STORAGE_KEY)
 const savedCustomRecipes = validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
 
 const recipes = reactive([...savedCustomRecipes, ...recipesList])
+
+const {
+  query: searchQuery,
+  category: selectedCategory,
+  filteredRecipes,
+  resultsCountText,
+  resetFilters
+} = useRecipeFilters(recipes, { activePage, isFavorite })
 
 const recipeOfDay = ref(recipesList.find((recipe) => recipe.id === RECIPE_OF_DAY_ID))
 
@@ -87,34 +94,6 @@ const calculatedIngredients = computed(() =>
   }))
 )
 
-const resultsCountText = computed(() => {
-  const count = filteredRecipes.value.length
-  const lastTwo = count % 100
-  const lastOne = count % 10
-
-  let word = 'рецептів'
-  if (lastTwo < 11 || lastTwo > 14) {
-    if (lastOne === 1) {
-      word = 'рецепт'
-    } else if (lastOne >= 2 && lastOne <= 4) {
-      word = 'рецепти'
-    }
-  }
-
-  return `Знайдено ${count} ${word}`
-})
-
-const filteredRecipes = computed(() => {
-  const query = searchQuery.value.trim().toLowerCase()
-
-  return recipes.filter((recipe) => {
-    const matchesPage = activePage.value !== 'favorites' || isFavorite(recipe.id)
-    const matchesSearch = !query || recipe.title.toLowerCase().includes(query)
-    const matchesCategory = !selectedCategory.value || recipe.category === selectedCategory.value
-    return matchesPage && matchesSearch && matchesCategory
-  })
-})
-
 const openRecipeDetails = (recipe) => {
   openedRecipe.value = recipe
   selectedRecipe.value = null
@@ -124,11 +103,6 @@ const openRecipeDetails = (recipe) => {
 
 const toggleTheme = () => {
   isDark.value = !isDark.value
-}
-
-const resetFilters = () => {
-  searchQuery.value = ''
-  selectedCategory.value = ''
 }
 
 const decreasePortions = () => {
