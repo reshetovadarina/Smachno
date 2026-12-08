@@ -36,8 +36,8 @@ import iconHeart from './icons/heart.svg'
 import iconGrid from './icons/grid.svg'
 
 import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
+
 const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
-document.documentElement.classList.toggle('dark', isDark.value)
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const showTimer = ref(true)
@@ -46,6 +46,7 @@ const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)
 const portions = ref(validatePortions(localStorage.getItem(PORTIONS_STORAGE_KEY)))
 const savedCustomRecipes = validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
 const recipes = reactive([...savedCustomRecipes, ...recipesList])
+
 const savedOpenedId = localStorage.getItem(OPENED_RECIPE_STORAGE_KEY)
 const openedRecipe = ref(
   savedOpenedId ? recipes.find((item) => String(item.id) === String(savedOpenedId)) || null : null
@@ -88,6 +89,7 @@ const themeToggle = computed(() =>
     ? { icon: iconSun, ariaLabel: 'Увімкнути світлу тему' }
     : { icon: iconMoon, ariaLabel: 'Увімкнути темну тему' }
 )
+
 const ingredientsCountLabel = computed(
   () => `Інгредієнтів: ${recipeOfDay.value?.ingredientsCount || 0}`
 )
@@ -99,9 +101,6 @@ const calculatedIngredients = computed(() =>
   }))
 )
 
-if (activePage.value === 'details' && !openedRecipe.value) {
-  activePage.value = 'catalog'
-}
 const toggleTheme = () => {
   isDark.value = !isDark.value
 }
@@ -137,6 +136,7 @@ const handleAddRecipe = (newRecipe) => {
 
   activePage.value = 'catalog'
 }
+
 const openRecipeDetails = (recipe) => {
   if (!recipe) return
   openedRecipe.value = recipe
@@ -155,10 +155,6 @@ watch(
   },
   { immediate: true }
 )
-
-watch(searchQuery, (newQuery) => {
-  console.log('Пошуковий запит:', newQuery)
-})
 
 watch(portions, (newVal) => {
   localStorage.setItem(PORTIONS_STORAGE_KEY, String(newVal))
