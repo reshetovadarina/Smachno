@@ -177,13 +177,11 @@ watch(
       </p>
     </div>
 
-    <!-- Банер помилки валідації -->
     <div v-if="errorCount > 0" class="validation-banner">
       <img :src="iconAlert" alt="Попередження" class="validation-banner-icon" />
       <span>Перевірте {{ validationBannerText }}, щоб зберегти рецепт</span>
     </div>
 
-    <!-- Єдина біла картка форми -->
     <form class="form-single-card" @submit.prevent="handleSubmit">
       <BaseInput
         v-model="title"
@@ -192,7 +190,6 @@ watch(
         :error="errors.title"
       />
 
-      <!-- Фото страви: посилання або завантаження з пристрою -->
       <div class="image-field-wrapper">
         <BaseInput
           v-model="imageUrl"
@@ -238,7 +235,6 @@ watch(
         <span>Вегетаріанська страва</span>
       </label>
 
-      <!-- Секція інгредієнтів -->
       <div class="ingredients-block">
         <div class="ingredients-top-row">
           <span class="section-field-label">Інгредієнти *</span>
@@ -275,7 +271,6 @@ watch(
         </div>
       </div>
 
-      <!-- Кроки приготування -->
       <div class="steps-block">
         <label class="section-field-label" for="steps-area"> Кроки приготування </label>
         <textarea

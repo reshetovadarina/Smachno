@@ -136,4 +136,8 @@ defineProps({
 .is-dark-icon {
   filter: brightness(0);
 }
+.test-class {
+  color: red;
+  color: blue;
+}
 </style>

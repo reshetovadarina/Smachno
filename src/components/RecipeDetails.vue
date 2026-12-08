@@ -36,7 +36,6 @@ const calculatedIngredients = computed(() =>
 </script>
 <template>
   <section class="recipe-details-page">
-    <!-- Верхня панель із кнопкою назад та дією в обране -->
     <div class="details-top-bar">
       <button type="button" class="back-to-catalog-btn" @click="$emit('back')">
         <img :src="iconArrowLeft" alt="" class="back-arrow-icon" />
@@ -51,8 +50,6 @@ const calculatedIngredients = computed(() =>
         @click="$emit('toggle-favorite', recipe.id)"
       />
     </div>
-
-    <!-- Шапка рецепта (фото + основна інформація) -->
     <div class="details-hero-card">
       <div class="details-media">
         <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="details-img" />
@@ -85,8 +82,6 @@ const calculatedIngredients = computed(() =>
         </div>
       </div>
     </div>
-
-    <!-- Основна сітка: Інгредієнти зліва, Таймер і Приготування справа -->
     <div class="details-content-grid">
       <div class="details-ingredients-card">
         <div class="ingredients-header">

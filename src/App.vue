@@ -1,9 +1,8 @@
 <script setup>
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import {
   THEME_STORAGE_KEY,
   PORTIONS_STORAGE_KEY,
-  FAVORITES_STORAGE_KEY,
   VIEW_MODE_STORAGE_KEY,
   PAGE_STORAGE_KEY,
   CUSTOM_RECIPES_STORAGE_KEY
@@ -12,7 +11,6 @@ import {
   validatePortions,
   validateViewMode,
   validateActivePage,
-  validateFavoritesIds,
   validateRecipesArray
 } from './data/validation.js'
 import RecipeGrid from './components/RecipeGrid.vue'
@@ -23,6 +21,7 @@ import BaseButton from './components/Base/BaseButton.vue'
 import BaseModal from './components/Base/BaseModal.vue'
 import RecipeDetails from './components/RecipeDetails.vue'
 import AddRecipeForm from './components/AddRecipeForm.vue'
+import { useFavorites } from './composables/useFavorites.js'
 
 import iconChefHat from './icons/chef-hat.svg'
 import iconLeaf from './icons/leaf.svg'
@@ -35,11 +34,12 @@ import iconHeart from './icons/heart.svg'
 import iconGrid from './icons/grid.svg'
 
 import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
-const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY)) === 'dark'
+const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
+document.documentElement.classList.toggle('dark', isDark.value)
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const searchQuery = ref('')
 const selectedCategory = ref('')
-const favoriteIds = ref([])
+const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
 const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
@@ -108,7 +108,7 @@ const filteredRecipes = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
 
   return recipes.filter((recipe) => {
-    const matchesPage = activePage.value !== 'favorites' || favoriteIds.value.includes(recipe.id)
+    const matchesPage = activePage.value !== 'favorites' || isFavorite(recipe.id)
     const matchesSearch = !query || recipe.title.toLowerCase().includes(query)
     const matchesCategory = !selectedCategory.value || recipe.category === selectedCategory.value
     return matchesPage && matchesSearch && matchesCategory
@@ -129,15 +129,6 @@ const toggleTheme = () => {
 const resetFilters = () => {
   searchQuery.value = ''
   selectedCategory.value = ''
-}
-
-const toggleFavorite = (recipeId) => {
-  const index = favoriteIds.value.indexOf(recipeId)
-  if (index === -1) {
-    favoriteIds.value.push(recipeId)
-  } else {
-    favoriteIds.value.splice(index, 1)
-  }
 }
 
 const decreasePortions = () => {
@@ -167,10 +158,6 @@ const handleAddRecipe = (newRecipe) => {
   activePage.value = 'catalog'
 }
 
-onMounted(() => {
-  favoriteIds.value = validateFavoritesIds(localStorage.getItem(FAVORITES_STORAGE_KEY))
-})
-
 watch(
   isDark,
   (darkValue) => {
@@ -187,14 +174,6 @@ watch(searchQuery, (newQuery) => {
 watch(portions, (newVal) => {
   localStorage.setItem(PORTIONS_STORAGE_KEY, String(newVal))
 })
-
-watch(
-  favoriteIds,
-  (newIds) => {
-    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(newIds))
-  },
-  { deep: true }
-)
 
 watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
@@ -268,7 +247,7 @@ watch(activePage, (newPage) => {
       v-else-if="activePage === 'details' && openedRecipe"
       :recipe="openedRecipe"
       :portions="portions"
-      :is-favorite="favoriteIds.includes(openedRecipe.id)"
+      :is-favorite="isFavorite(openedRecipe.id)"
       @back="activePage = 'catalog'"
       @toggle-favorite="toggleFavorite"
       @decrease-portions="decreasePortions"
@@ -475,9 +454,9 @@ watch(activePage, (newPage) => {
           <BaseButton variant="secondary" label="Закрити" @click="closeRecipeModal" />
           <BaseButton
             variant="primary"
-            :heart-active="favoriteIds.includes(selectedRecipe.id)"
+            :heart-active="isFavorite(selectedRecipe.id)"
             :icon="iconHeart"
-            :label="favoriteIds.includes(selectedRecipe.id) ? 'В обраному' : 'В обране'"
+            :label="isFavorite(selectedRecipe.id) ? 'В обраному' : 'В обране'"
             @click="toggleFavorite(selectedRecipe.id)"
           />
         </div>
@@ -593,7 +572,6 @@ watch(activePage, (newPage) => {
   filter: var(--icon-filter);
 }
 
-/* Банер: Рецепт дня */
 .hero-recipe-banner {
   display: grid;
   grid-template-columns: 44% 1fr;
@@ -657,7 +635,6 @@ watch(activePage, (newPage) => {
   margin-top: 4px;
 }
 
-/* Каталог */
 .catalog-heading {
   font-family: var(--font-display);
   font-size: 32px;
@@ -727,7 +704,6 @@ watch(activePage, (newPage) => {
   filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
 }
 
-/* Віджети інгредієнтів та таймера */
 .practice-widgets-grid {
   display: grid;
   grid-template-columns: 380px 1fr;
