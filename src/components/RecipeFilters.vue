@@ -1,18 +1,12 @@
 <script setup>
 import { useTemplateRef, onMounted } from 'vue'
+import { categoryOptions } from '../data/constants.js'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import iconSearch from '../icons/search.svg'
 
 const searchQuery = defineModel('searchQuery', { type: String, default: '' })
 const selectedCategory = defineModel('selectedCategory', { type: String, default: '' })
-
-const categoryOptions = [
-  { label: 'Сніданок', value: 'Сніданок' },
-  { label: 'Обід', value: 'Обід' },
-  { label: 'Вечеря', value: 'Вечеря' },
-  { label: 'Десерт', value: 'Десерт' }
-]
 
 const searchInput = useTemplateRef('searchInput')
 

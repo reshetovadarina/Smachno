@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { categoryOptions, DRAFT_STORAGE_KEY } from '../data/constants.js'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import BaseButton from './Base/BaseButton.vue'
@@ -8,15 +9,6 @@ import iconTrash from '../icons/trash.svg'
 import iconPlus from '../icons/plus.svg'
 
 const emit = defineEmits(['add-recipe', 'cancel'])
-
-const DRAFT_STORAGE_KEY = 'smachno-add-recipe-draft'
-
-const categoryOptions = [
-  { label: 'Сніданок', value: 'Сніданок' },
-  { label: 'Обід', value: 'Обід' },
-  { label: 'Вечеря', value: 'Вечеря' },
-  { label: 'Десерт', value: 'Десерт' }
-]
 
 const savedDraft = (() => {
   try {

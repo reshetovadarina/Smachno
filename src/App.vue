@@ -1,5 +1,13 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
+import {
+  THEME_STORAGE_KEY,
+  PORTIONS_STORAGE_KEY,
+  FAVORITES_STORAGE_KEY,
+  VIEW_MODE_STORAGE_KEY,
+  PAGE_STORAGE_KEY,
+  CUSTOM_RECIPES_STORAGE_KEY
+} from './data/constants.js'
 import RecipeGrid from './components/RecipeGrid.vue'
 import RecipeList from './components/RecipeList.vue'
 import RecipeFilters from './components/RecipeFilters.vue'
@@ -20,13 +28,6 @@ import iconHeart from './icons/heart.svg'
 import iconGrid from './icons/grid.svg'
 
 import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
-
-const THEME_STORAGE_KEY = 'smachno-theme'
-const PORTIONS_STORAGE_KEY = 'smachno-portions'
-const FAVORITES_STORAGE_KEY = 'smachno-favorites'
-const VIEW_MODE_STORAGE_KEY = 'smachno-view-mode'
-const PAGE_STORAGE_KEY = 'smachno-active-page'
-const CUSTOM_RECIPES_STORAGE_KEY = 'smachno-custom-recipes'
 
 const savedPage = localStorage.getItem(PAGE_STORAGE_KEY)
 const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
@@ -914,9 +915,6 @@ watch(activePage, (newPage) => {
 }
 
 @media (max-width: 1024px) {
-  .recipes-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
   .hero-recipe-banner {
     grid-template-columns: 1fr;
   }
@@ -928,10 +926,6 @@ watch(activePage, (newPage) => {
   }
   .nav-pill-text {
     display: none;
-  }
-  .recipes-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
   }
   .practice-widgets-grid {
     grid-template-columns: 1fr;

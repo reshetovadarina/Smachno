@@ -1,0 +1,14 @@
+export const categoryOptions = [
+  { label: 'Сніданок', value: 'Сніданок' },
+  { label: 'Обід', value: 'Обід' },
+  { label: 'Вечеря', value: 'Вечеря' },
+  { label: 'Десерт', value: 'Десерт' }
+]
+
+export const THEME_STORAGE_KEY = 'smachno-theme'
+export const PORTIONS_STORAGE_KEY = 'smachno-portions'
+export const FAVORITES_STORAGE_KEY = 'smachno-favorites'
+export const VIEW_MODE_STORAGE_KEY = 'smachno-view-mode'
+export const PAGE_STORAGE_KEY = 'smachno-active-page'
+export const CUSTOM_RECIPES_STORAGE_KEY = 'smachno-custom-recipes'
+export const DRAFT_STORAGE_KEY = 'smachno-add-recipe-draft'
