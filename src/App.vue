@@ -5,7 +5,8 @@ import {
   PORTIONS_STORAGE_KEY,
   VIEW_MODE_STORAGE_KEY,
   PAGE_STORAGE_KEY,
-  CUSTOM_RECIPES_STORAGE_KEY
+  CUSTOM_RECIPES_STORAGE_KEY,
+  OPENED_RECIPE_STORAGE_KEY
 } from './data/constants.js'
 import {
   validatePortions,
@@ -42,12 +43,16 @@ const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
 const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
-const openedRecipe = ref(null)
 const portions = ref(validatePortions(localStorage.getItem(PORTIONS_STORAGE_KEY)))
-
 const savedCustomRecipes = validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
-
 const recipes = reactive([...savedCustomRecipes, ...recipesList])
+const savedOpenedId = localStorage.getItem(OPENED_RECIPE_STORAGE_KEY)
+const openedRecipe = ref(
+  savedOpenedId ? recipes.find((item) => String(item.id) === String(savedOpenedId)) || null : null
+)
+if (activePage.value === 'details' && !openedRecipe.value) {
+  activePage.value = 'catalog'
+}
 
 const {
   query: searchQuery,
@@ -94,13 +99,9 @@ const calculatedIngredients = computed(() =>
   }))
 )
 
-const openRecipeDetails = (recipe) => {
-  openedRecipe.value = recipe
-  selectedRecipe.value = null
-  activePage.value = 'details'
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+if (activePage.value === 'details' && !openedRecipe.value) {
+  activePage.value = 'catalog'
 }
-
 const toggleTheme = () => {
   isDark.value = !isDark.value
 }
@@ -123,6 +124,11 @@ const closeRecipeModal = () => {
   selectedRecipe.value = null
 }
 
+const closeRecipeDetails = () => {
+  openedRecipe.value = null
+  activePage.value = 'catalog'
+}
+
 const handleAddRecipe = (newRecipe) => {
   recipes.unshift(newRecipe)
 
@@ -130,6 +136,15 @@ const handleAddRecipe = (newRecipe) => {
   localStorage.setItem(CUSTOM_RECIPES_STORAGE_KEY, JSON.stringify(customOnly))
 
   activePage.value = 'catalog'
+}
+const openRecipeDetails = (recipe) => {
+  if (!recipe) return
+  openedRecipe.value = recipe
+  selectedRecipe.value = null
+  activePage.value = 'details'
+  localStorage.setItem(OPENED_RECIPE_STORAGE_KEY, String(recipe.id))
+  localStorage.setItem(PAGE_STORAGE_KEY, 'details')
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 watch(
@@ -155,6 +170,14 @@ watch(viewMode, (newMode) => {
 
 watch(activePage, (newPage) => {
   localStorage.setItem(PAGE_STORAGE_KEY, newPage)
+})
+
+watch(openedRecipe, (newRecipe) => {
+  if (newRecipe) {
+    localStorage.setItem(OPENED_RECIPE_STORAGE_KEY, String(newRecipe.id))
+  } else {
+    localStorage.removeItem(OPENED_RECIPE_STORAGE_KEY)
+  }
 })
 </script>
 
@@ -222,7 +245,7 @@ watch(activePage, (newPage) => {
       :recipe="openedRecipe"
       :portions="portions"
       :is-favorite="isFavorite(openedRecipe.id)"
-      @back="activePage = 'catalog'"
+      @back="closeRecipeDetails"
       @toggle-favorite="toggleFavorite"
       @decrease-portions="decreasePortions"
       @increase-portions="increasePortions"

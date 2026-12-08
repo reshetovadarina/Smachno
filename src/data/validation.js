@@ -39,7 +39,7 @@ export const validateViewMode = (rawMode) => {
 }
 
 export const validateActivePage = (rawPage) => {
-  const allowedPages = ['catalog', 'favorites', 'add']
+  const allowedPages = ['catalog', 'favorites', 'add', 'details']
   return allowedPages.includes(rawPage) ? rawPage : 'catalog'
 }
 
