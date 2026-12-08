@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed, onUnmounted } from 'vue'
 import BaseButton from './Base/BaseButton.vue'
+import { useTimer } from '../composables/useTimer.js'
 
 import iconPlay from '../icons/play.svg'
 import iconPause from '../icons/pause.svg'
@@ -9,50 +9,13 @@ import iconReset from '../icons/reset.svg'
 const props = defineProps({
   initialMinutes: {
     type: Number,
-    default: 10
+    default: 20
   }
 })
 
-const secondsLeft = ref(props.initialMinutes * 60)
-const isRunning = ref(false)
-let intervalId = null
-
-const formattedTime = computed(() => {
-  const minutes = Math.floor(secondsLeft.value / 60)
-  const seconds = secondsLeft.value % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
-})
-
-const startTimer = () => {
-  if (isRunning.value || secondsLeft.value <= 0) return
-
-  isRunning.value = true
-  intervalId = setInterval(() => {
-    console.log('тік')
-    if (secondsLeft.value > 0) {
-      secondsLeft.value--
-    } else {
-      pauseTimer()
-    }
-  }, 1000)
-}
-
-const pauseTimer = () => {
-  isRunning.value = false
-  if (intervalId !== null) {
-    clearInterval(intervalId)
-    intervalId = null
-  }
-}
-
-const resetTimer = () => {
-  pauseTimer()
-  secondsLeft.value = props.initialMinutes * 60
-}
-
-onUnmounted(() => {
-  pauseTimer()
-})
+const { secondsLeft, formattedTime, isRunning, start, pause, reset } = useTimer(
+  () => props.initialMinutes
+)
 </script>
 
 <template>
@@ -72,7 +35,7 @@ onUnmounted(() => {
         label="Старт"
         :icon="iconPlay"
         :disabled="isRunning || secondsLeft === 0"
-        @click="startTimer"
+        @click="start"
       />
 
       <BaseButton
@@ -80,7 +43,7 @@ onUnmounted(() => {
         label="Пауза"
         :icon="iconPause"
         :disabled="!isRunning"
-        @click="pauseTimer"
+        @click="pause"
       />
 
       <BaseButton
@@ -88,7 +51,7 @@ onUnmounted(() => {
         label="Скинути"
         :icon="iconReset"
         :disabled="!isRunning && secondsLeft === initialMinutes * 60"
-        @click="resetTimer"
+        @click="reset"
       />
     </div>
   </div>
@@ -141,46 +104,5 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.timer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  font-family: var(--font-text);
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    opacity 0.2s;
-}
-
-.timer-btn:hover:not(:disabled) {
-  background-color: var(--bg-subtle);
-}
-
-.timer-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.timer-btn-primary {
-  background-color: var(--accent-default);
-  color: var(--text-on-accent);
-  border-color: var(--accent-default);
-}
-
-.timer-btn-primary:hover:not(:disabled) {
-  background-color: var(--accent-hover);
-}
-
-.timer-btn:not(.timer-btn-primary) .timer-btn-icon {
-  filter: var(--icon-filter);
 }
 </style>
