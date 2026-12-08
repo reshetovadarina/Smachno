@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { categoryOptions, DRAFT_STORAGE_KEY } from '../data/constants.js'
+import { validateRecipeForm, validateRecipeDraft } from '../data/validation.js'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import BaseButton from './Base/BaseButton.vue'
@@ -10,13 +11,7 @@ import iconPlus from '../icons/plus.svg'
 
 const emit = defineEmits(['add-recipe', 'cancel'])
 
-const savedDraft = (() => {
-  try {
-    return JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY)) || {}
-  } catch {
-    return {}
-  }
-})()
+const savedDraft = validateRecipeDraft(localStorage.getItem(DRAFT_STORAGE_KEY))
 
 const title = ref(savedDraft.title || '')
 const imageUrl = ref(savedDraft.imageUrl || '')
@@ -104,26 +99,20 @@ const handleCancel = () => {
   localStorage.removeItem(DRAFT_STORAGE_KEY)
   emit('cancel')
 }
-
 const handleSubmit = () => {
-  errors.value = { title: '', cookingTime: '', ingredients: '' }
+  const {
+    errors: validationErrors,
+    isValid,
+    filledIngredients
+  } = validateRecipeForm({
+    title: title.value,
+    cookingTime: cookingTime.value,
+    ingredients: ingredients.value
+  })
 
-  if (!title.value.trim()) {
-    errors.value.title = 'Вкажіть назву рецепта'
-  }
+  errors.value = validationErrors
 
-  const time = Number(cookingTime.value)
-  if (!time || time <= 0) {
-    errors.value.cookingTime = 'Час має бути більшим за нуль'
-  }
-
-  const filledIngredients = ingredients.value.filter((item) => item.name.trim() !== '')
-
-  if (filledIngredients.length === 0) {
-    errors.value.ingredients = 'Додайте хоча б один інгредієнт'
-  }
-
-  if (errorCount.value > 0) return
+  if (!isValid) return
 
   const parsedIngredients = filledIngredients.map((item, idx) => {
     const { amountPerPortion, unit } = parseAmount(item.amount)
@@ -144,7 +133,7 @@ const handleSubmit = () => {
     id: Date.now(),
     title: title.value.trim(),
     category: category.value,
-    cookingTime: time,
+    cookingTime: Number(cookingTime.value),
     ingredientsCount: parsedIngredients.length,
     image: imageUrl.value.trim(),
     isVegetarian: isVegetarian.value,

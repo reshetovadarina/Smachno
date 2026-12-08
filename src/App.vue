@@ -8,6 +8,13 @@ import {
   PAGE_STORAGE_KEY,
   CUSTOM_RECIPES_STORAGE_KEY
 } from './data/constants.js'
+import {
+  validatePortions,
+  validateViewMode,
+  validateActivePage,
+  validateFavoritesIds,
+  validateRecipesArray
+} from './data/validation.js'
 import RecipeGrid from './components/RecipeGrid.vue'
 import RecipeList from './components/RecipeList.vue'
 import RecipeFilters from './components/RecipeFilters.vue'
@@ -28,30 +35,18 @@ import iconHeart from './icons/heart.svg'
 import iconGrid from './icons/grid.svg'
 
 import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
-
-const savedPage = localStorage.getItem(PAGE_STORAGE_KEY)
-const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
-const savedViewMode = localStorage.getItem(VIEW_MODE_STORAGE_KEY)
-const viewMode = ref(savedViewMode === 'list' ? 'list' : 'grid')
+const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY)) === 'dark'
+const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const searchQuery = ref('')
 const selectedCategory = ref('')
 const favoriteIds = ref([])
 const showTimer = ref(true)
 const selectedRecipe = ref(null)
-const activePage = ref(['catalog', 'favorites', 'add'].includes(savedPage) ? savedPage : 'catalog')
+const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
 const openedRecipe = ref(null)
+const portions = ref(validatePortions(localStorage.getItem(PORTIONS_STORAGE_KEY)))
 
-const savedPortions = Number(localStorage.getItem(PORTIONS_STORAGE_KEY))
-const portions = ref(savedPortions >= 1 ? savedPortions : 4)
-
-const savedCustomRecipes = (() => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-})()
+const savedCustomRecipes = validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
 
 const recipes = reactive([...savedCustomRecipes, ...recipesList])
 
@@ -173,18 +168,7 @@ const handleAddRecipe = (newRecipe) => {
 }
 
 onMounted(() => {
-  try {
-    const rawFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY)
-    if (!rawFavorites) return
-
-    const savedFavorites = JSON.parse(rawFavorites)
-    if (Array.isArray(savedFavorites)) {
-      favoriteIds.value = savedFavorites
-    }
-  } catch (error) {
-    console.warn('Не вдалося прочитати обране з localStorage:', error)
-    localStorage.removeItem(FAVORITES_STORAGE_KEY)
-  }
+  favoriteIds.value = validateFavoritesIds(localStorage.getItem(FAVORITES_STORAGE_KEY))
 })
 
 watch(
