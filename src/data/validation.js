@@ -1,3 +1,5 @@
+import { DEFAULT_PORTIONS } from './constants.js'
+
 export const validateRecipeForm = ({ title, cookingTime, ingredients }) => {
   const errors = {
     title: '',
@@ -31,7 +33,7 @@ export const validateRecipeForm = ({ title, cookingTime, ingredients }) => {
 
 export const validatePortions = (rawValue) => {
   const parsed = Number(rawValue)
-  return Number.isInteger(parsed) && parsed >= 1 ? parsed : 4
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : DEFAULT_PORTIONS
 }
 
 export const validateViewMode = (rawMode) => {
