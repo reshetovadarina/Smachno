@@ -1,8 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { VIEW_MODE_STORAGE_KEY } from './data/constants.js'
-import { validateViewMode } from './utils/validation.js'
-
+import { VIEW_MODE_STORAGE_KEY, PAGE_STORAGE_KEY } from './data/constants.js'
+import { validateViewMode, validateActivePage } from './utils/validation.js'
 import AppNavbar from './components/AppNavbar.vue'
 import RecipeOfDayBanner from './components/RecipeOfDayBanner.vue'
 import RecipeOfDayWidgets from './components/RecipeOfDayWidgets.vue'
@@ -19,32 +18,38 @@ import { useRecipes } from './composables/useRecipes.js'
 import { useFavorites } from './composables/useFavorites.js'
 import { usePortions } from './composables/usePortions.js'
 import { useRecipeNavigation } from './composables/useRecipeNavigation.js'
-import { useRecipeFilters } from './composables/useRecipeFilters.js'
 
 import iconList from './icons/list.svg'
 import iconSearch from './icons/search.svg'
 import iconGrid from './icons/grid.svg'
 
 const { themeToggle, toggleTheme } = useTheme()
-const { recipes, recipeOfDay, isLoading, error, loadRecipes, addRecipe } = useRecipes()
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
+const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
+
 const {
-  activePage,
+  recipes,
+  recipeOfDay,
+  loading,
+  error,
+  searchQuery,
+  selectedCategory,
+  filteredRecipes,
+  resultsCountText,
+  loadRecipes,
+  addRecipe,
+  resetFilters
+} = useRecipes({ activePage, isFavorite })
+
+const {
   selectedRecipe,
   openedRecipe,
   openRecipeModal,
   closeRecipeModal,
   openRecipeDetails,
   closeRecipeDetails
-} = useRecipeNavigation(recipes)
-const {
-  query: searchQuery,
-  category: selectedCategory,
-  filteredRecipes,
-  resultsCountText,
-  resetFilters
-} = useRecipeFilters(recipes, { activePage, isFavorite })
+} = useRecipeNavigation(recipes, activePage)
 
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 
@@ -134,13 +139,13 @@ watch(viewMode, (newMode) => {
 
         <p class="results-count-text">{{ resultsCountText }}</p>
 
-        <div v-if="isLoading" class="empty-state-box">
+        <div v-if="loading" class="empty-state-box">
           <h3 class="empty-state-title">Завантажуємо рецепти…</h3>
         </div>
 
         <div v-else-if="error" class="empty-state-box">
           <p class="empty-state-desc">{{ error }}</p>
-          <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes" />
+          <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes()" />
         </div>
 
         <div v-else-if="!filteredRecipes.length" class="empty-state-box">

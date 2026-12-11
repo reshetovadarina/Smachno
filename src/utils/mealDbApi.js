@@ -1,5 +1,3 @@
-const API_URL = 'https://www.themealdb.com/api/json/v1/1/search.php?s='
-
 const CATEGORY_MAP = {
   Breakfast: 'Сніданок',
   Starter: 'Сніданок',
@@ -74,9 +72,11 @@ const mapMealToRecipe = (meal) => {
     steps: steps.length > 0 ? steps : ['Підготуйте інгредієнти та приготуйте страву до готовності.']
   }
 }
-
-export async function fetchChickenRecipes() {
-  const response = await fetch(API_URL)
+export async function fetchRecipesFromApi(searchQuery = '') {
+  const encodedQuery = encodeURIComponent(String(searchQuery).trim())
+  const response = await fetch(
+    'https://www.themealdb.com/api/json/v1/1/search.php?s=' + encodedQuery
+  )
 
   if (!response.ok) {
     throw new Error('Сервер відповів помилкою ' + response.status)
