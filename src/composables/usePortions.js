@@ -1,7 +1,6 @@
 import { ref, watch } from 'vue'
 import { PORTIONS_STORAGE_KEY } from '../data/constants.js'
-import { validatePortions } from '../data/validation.js'
-
+import { validatePortions } from '../utils/validation.js'
 export function usePortions() {
   const portions = ref(validatePortions(localStorage.getItem(PORTIONS_STORAGE_KEY)))
 

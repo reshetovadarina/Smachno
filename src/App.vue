@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { VIEW_MODE_STORAGE_KEY } from './data/constants.js'
-import { validateViewMode } from './data/validation.js'
+import { validateViewMode } from './utils/validation.js'
 
 import AppNavbar from './components/AppNavbar.vue'
 import RecipeOfDayBanner from './components/RecipeOfDayBanner.vue'

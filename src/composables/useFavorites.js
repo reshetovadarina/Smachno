@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 import { FAVORITES_STORAGE_KEY } from '../data/constants.js'
-import { validateFavoritesIds } from '../data/validation.js'
+import { validateFavoritesIds } from '../utils/validation.js'
 
 export function useFavorites() {
   const favoriteIds = ref(validateFavoritesIds(localStorage.getItem(FAVORITES_STORAGE_KEY)))

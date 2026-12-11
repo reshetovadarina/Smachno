@@ -1,7 +1,7 @@
 import { reactive, computed } from 'vue'
 import { RECIPE_OF_DAY_ID, recipesList } from '../data/recipes.js'
 import { CUSTOM_RECIPES_STORAGE_KEY } from '../data/constants.js'
-import { validateRecipesArray } from '../data/validation.js'
+import { validateRecipesArray } from '../utils/validation.js'
 
 export function useRecipes() {
   const savedCustomRecipes = validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))

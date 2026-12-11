@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { categoryOptions, DRAFT_STORAGE_KEY } from '../data/constants.js'
-import { validateRecipeForm, validateRecipeDraft } from '../data/validation.js'
+import { validateRecipeForm, validateRecipeDraft } from '../utils/validation.js'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import BaseButton from './Base/BaseButton.vue'

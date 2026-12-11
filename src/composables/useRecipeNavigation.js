@@ -1,7 +1,6 @@
 import { ref, watch } from 'vue'
 import { PAGE_STORAGE_KEY, OPENED_RECIPE_STORAGE_KEY } from '../data/constants.js'
-import { validateActivePage } from '../data/validation.js'
-
+import { validateActivePage } from '../utils/validation.js'
 export function useRecipeNavigation(recipes) {
   const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
   const selectedRecipe = ref(null)

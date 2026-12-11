@@ -1,4 +1,4 @@
-import { DEFAULT_PORTIONS } from './constants.js'
+import { DEFAULT_PORTIONS } from '../data/constants.js'
 
 export const validateRecipeForm = ({ title, cookingTime, ingredients }) => {
   const errors = {
