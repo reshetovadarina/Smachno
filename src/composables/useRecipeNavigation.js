@@ -27,8 +27,6 @@ export function useRecipeNavigation(recipes) {
     openedRecipe.value = recipe
     selectedRecipe.value = null
     activePage.value = 'details'
-    localStorage.setItem(OPENED_RECIPE_STORAGE_KEY, String(recipe.id))
-    localStorage.setItem(PAGE_STORAGE_KEY, 'details')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
