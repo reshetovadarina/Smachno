@@ -26,7 +26,7 @@ import iconSearch from './icons/search.svg'
 import iconGrid from './icons/grid.svg'
 
 const { themeToggle, toggleTheme } = useTheme()
-const { recipes, recipeOfDay, addRecipe } = useRecipes()
+const { recipes, recipeOfDay, isLoading, error, loadRecipes, addRecipe } = useRecipes()
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
 const {
@@ -134,21 +134,30 @@ watch(viewMode, (newMode) => {
 
         <p class="results-count-text">{{ resultsCountText }}</p>
 
+        <div v-if="isLoading" class="empty-state-box">
+          <h3 class="empty-state-title">Завантажуємо рецепти…</h3>
+        </div>
+
+        <div v-else-if="error" class="empty-state-box">
+          <p class="empty-state-desc">{{ error }}</p>
+          <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes" />
+        </div>
+
+        <div v-else-if="!filteredRecipes.length" class="empty-state-box">
+          <img :src="iconSearch" alt="" class="empty-state-icon" />
+          <h3 class="empty-state-title">Нічого не знайдено</h3>
+          <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
+          <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
+        </div>
+
         <component
           :is="currentViewComponent"
-          v-if="filteredRecipes.length > 0"
+          v-else
           :recipes="filteredRecipes"
           :favorite-ids="favoriteIds"
           @toggle-favorite="toggleFavorite"
           @select-recipe="openRecipeModal"
         />
-
-        <div v-else class="empty-state-box">
-          <img :src="iconSearch" alt="" class="empty-state-icon" />
-          <h3 class="empty-state-title">Такого рецепта ще немає</h3>
-          <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
-          <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
-        </div>
       </section>
 
       <RecipeOfDayWidgets

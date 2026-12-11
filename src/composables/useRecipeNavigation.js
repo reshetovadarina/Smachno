@@ -1,18 +1,26 @@
 import { ref, watch } from 'vue'
 import { PAGE_STORAGE_KEY, OPENED_RECIPE_STORAGE_KEY } from '../data/constants.js'
 import { validateActivePage } from '../utils/validation.js'
+
 export function useRecipeNavigation(recipes) {
   const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
   const selectedRecipe = ref(null)
+  const openedRecipe = ref(null)
 
   const savedOpenedId = localStorage.getItem(OPENED_RECIPE_STORAGE_KEY)
-  const openedRecipe = ref(
-    savedOpenedId ? recipes.find((item) => String(item.id) === String(savedOpenedId)) || null : null
-  )
 
-  if (activePage.value === 'details' && !openedRecipe.value) {
-    activePage.value = 'catalog'
-  }
+  watch(
+    recipes,
+    (list) => {
+      if (savedOpenedId && !openedRecipe.value && list.length > 0) {
+        const found = list.find((item) => String(item.id) === String(savedOpenedId))
+        if (found) {
+          openedRecipe.value = found
+        }
+      }
+    },
+    { immediate: true }
+  )
 
   const openRecipeModal = (recipe) => {
     selectedRecipe.value = recipe
