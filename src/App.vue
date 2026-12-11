@@ -1,19 +1,8 @@
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
-import {
-  THEME_STORAGE_KEY,
-  PORTIONS_STORAGE_KEY,
-  VIEW_MODE_STORAGE_KEY,
-  PAGE_STORAGE_KEY,
-  CUSTOM_RECIPES_STORAGE_KEY,
-  OPENED_RECIPE_STORAGE_KEY
-} from './data/constants.js'
-import {
-  validatePortions,
-  validateViewMode,
-  validateActivePage,
-  validateRecipesArray
-} from './data/validation.js'
+import { ref, computed, watch } from 'vue'
+import { VIEW_MODE_STORAGE_KEY } from './data/constants.js'
+import { validateViewMode } from './data/validation.js'
+
 import RecipeGrid from './components/RecipeGrid.vue'
 import RecipeList from './components/RecipeList.vue'
 import RecipeFilters from './components/RecipeFilters.vue'
@@ -22,7 +11,12 @@ import BaseButton from './components/Base/BaseButton.vue'
 import BaseModal from './components/Base/BaseModal.vue'
 import RecipeDetails from './components/RecipeDetails.vue'
 import AddRecipeForm from './components/AddRecipeForm.vue'
+
+import { useTheme } from './composables/useTheme.js'
+import { useRecipes } from './composables/useRecipes.js'
 import { useFavorites } from './composables/useFavorites.js'
+import { usePortions } from './composables/usePortions.js'
+import { useRecipeNavigation } from './composables/useRecipeNavigation.js'
 import { useRecipeFilters } from './composables/useRecipeFilters.js'
 
 import iconChefHat from './icons/chef-hat.svg'
@@ -30,31 +24,22 @@ import iconLeaf from './icons/leaf.svg'
 import iconClock from './icons/clock.svg'
 import iconList from './icons/list.svg'
 import iconSearch from './icons/search.svg'
-import iconSun from './icons/sun.svg'
-import iconMoon from './icons/moon.svg'
 import iconHeart from './icons/heart.svg'
 import iconGrid from './icons/grid.svg'
 
-import { RECIPE_OF_DAY_ID, recipesList } from './data/recipes.js'
-
-const isDark = ref(localStorage.getItem(THEME_STORAGE_KEY) === 'dark')
-const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
+const { themeToggle, toggleTheme } = useTheme()
+const { recipes, recipeOfDay, addRecipe } = useRecipes()
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
-const showTimer = ref(true)
-const selectedRecipe = ref(null)
-const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
-const portions = ref(validatePortions(localStorage.getItem(PORTIONS_STORAGE_KEY)))
-const savedCustomRecipes = validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY))
-const recipes = reactive([...savedCustomRecipes, ...recipesList])
-
-const savedOpenedId = localStorage.getItem(OPENED_RECIPE_STORAGE_KEY)
-const openedRecipe = ref(
-  savedOpenedId ? recipes.find((item) => String(item.id) === String(savedOpenedId)) || null : null
-)
-if (activePage.value === 'details' && !openedRecipe.value) {
-  activePage.value = 'catalog'
-}
-
+const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
+const {
+  activePage,
+  selectedRecipe,
+  openedRecipe,
+  openRecipeModal,
+  closeRecipeModal,
+  openRecipeDetails,
+  closeRecipeDetails
+} = useRecipeNavigation(recipes)
 const {
   query: searchQuery,
   category: selectedCategory,
@@ -63,15 +48,19 @@ const {
   resetFilters
 } = useRecipeFilters(recipes, { activePage, isFavorite })
 
-const recipeOfDay = ref(recipesList.find((recipe) => recipe.id === RECIPE_OF_DAY_ID))
+const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
+const showTimer = ref(true)
 
 const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
 
+const ingredientsCountLabel = computed(
+  () => `Інгредієнтів: ${recipeOfDay.value?.ingredientsCount || 0}`
+)
+
+const calculatedIngredients = computed(() => calculateIngredients(recipeOfDay.value?.ingredients))
+
 const modalCalculatedIngredients = computed(() =>
-  (selectedRecipe.value?.ingredients || []).map((ingredient) => ({
-    ...ingredient,
-    totalAmount: Number((ingredient.amountPerPortion * portions.value).toFixed(2))
-  }))
+  calculateIngredients(selectedRecipe.value?.ingredients)
 )
 
 const modalIngredients = computed(() => modalCalculatedIngredients.value.slice(0, 6))
@@ -84,96 +73,13 @@ const modalSteps = computed(() =>
   selectedRecipe.value?.steps ? selectedRecipe.value.steps.slice(0, 3) : []
 )
 
-const themeToggle = computed(() =>
-  isDark.value
-    ? { icon: iconSun, ariaLabel: 'Увімкнути світлу тему' }
-    : { icon: iconMoon, ariaLabel: 'Увімкнути темну тему' }
-)
-
-const ingredientsCountLabel = computed(
-  () => `Інгредієнтів: ${recipeOfDay.value?.ingredientsCount || 0}`
-)
-
-const calculatedIngredients = computed(() =>
-  (recipeOfDay.value?.ingredients || []).map((ingredient) => ({
-    ...ingredient,
-    totalAmount: Number((ingredient.amountPerPortion * portions.value).toFixed(2))
-  }))
-)
-
-const toggleTheme = () => {
-  isDark.value = !isDark.value
-}
-
-const decreasePortions = () => {
-  if (portions.value > 1) {
-    portions.value--
-  }
-}
-
-const increasePortions = () => {
-  portions.value++
-}
-
-const openRecipeModal = (recipe) => {
-  selectedRecipe.value = recipe
-}
-
-const closeRecipeModal = () => {
-  selectedRecipe.value = null
-}
-
-const closeRecipeDetails = () => {
-  openedRecipe.value = null
-  activePage.value = 'catalog'
-}
-
 const handleAddRecipe = (newRecipe) => {
-  recipes.unshift(newRecipe)
-
-  const customOnly = recipes.filter((item) => !recipesList.some((base) => base.id === item.id))
-  localStorage.setItem(CUSTOM_RECIPES_STORAGE_KEY, JSON.stringify(customOnly))
-
+  addRecipe(newRecipe)
   activePage.value = 'catalog'
 }
-
-const openRecipeDetails = (recipe) => {
-  if (!recipe) return
-  openedRecipe.value = recipe
-  selectedRecipe.value = null
-  activePage.value = 'details'
-  localStorage.setItem(OPENED_RECIPE_STORAGE_KEY, String(recipe.id))
-  localStorage.setItem(PAGE_STORAGE_KEY, 'details')
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
-
-watch(
-  isDark,
-  (darkValue) => {
-    document.documentElement.classList.toggle('dark', darkValue)
-    localStorage.setItem(THEME_STORAGE_KEY, darkValue ? 'dark' : 'light')
-  },
-  { immediate: true }
-)
-
-watch(portions, (newVal) => {
-  localStorage.setItem(PORTIONS_STORAGE_KEY, String(newVal))
-})
 
 watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
-})
-
-watch(activePage, (newPage) => {
-  localStorage.setItem(PAGE_STORAGE_KEY, newPage)
-})
-
-watch(openedRecipe, (newRecipe) => {
-  if (newRecipe) {
-    localStorage.setItem(OPENED_RECIPE_STORAGE_KEY, String(newRecipe.id))
-  } else {
-    localStorage.removeItem(OPENED_RECIPE_STORAGE_KEY)
-  }
 })
 </script>
 
@@ -219,16 +125,17 @@ watch(openedRecipe, (newRecipe) => {
         </button>
 
         <button
-          @click="toggleTheme"
           type="button"
           class="theme-toggle-btn"
           :aria-label="themeToggle.ariaLabel"
+          @click="toggleTheme"
         >
           <img :src="themeToggle.icon" alt="Тема" class="theme-icon" />
         </button>
       </div>
     </div>
   </header>
+
   <main class="container">
     <AddRecipeForm
       v-if="activePage === 'add'"
@@ -277,7 +184,7 @@ watch(openedRecipe, (newRecipe) => {
               <img :src="iconList" alt="" class="icon-list" />
               {{ recipeOfDay.ingredientsCount }} інгредієнтів
             </span>
-            <span class="meta-item"> {{ portions }} порц. </span>
+            <span class="meta-item">{{ portions }} порц.</span>
           </div>
         </div>
       </section>
@@ -347,10 +254,11 @@ watch(openedRecipe, (newRecipe) => {
 
             <div class="portions-counter">
               <button
+                type="button"
                 class="portions-btn"
-                @click="decreasePortions"
                 :disabled="portions <= 1"
                 aria-label="Зменшити кількість порцій"
+                @click="decreasePortions"
               >
                 −
               </button>
@@ -361,9 +269,10 @@ watch(openedRecipe, (newRecipe) => {
               </div>
 
               <button
+                type="button"
                 class="portions-btn"
-                @click="increasePortions"
                 aria-label="Збільшити кількість порцій"
+                @click="increasePortions"
               >
                 +
               </button>
@@ -390,7 +299,10 @@ watch(openedRecipe, (newRecipe) => {
             @click="showTimer = !showTimer"
           />
 
-          <CookingTimer v-if="showTimer" :initial-minutes="recipeOfDay.cookingTime" />
+          <CookingTimer
+            v-if="showTimer && recipeOfDay"
+            :initial-minutes="recipeOfDay.cookingTime"
+          />
         </div>
       </section>
     </template>
@@ -457,7 +369,6 @@ watch(openedRecipe, (newRecipe) => {
     </BaseModal>
   </main>
 </template>
-
 <style scoped>
 .app-navbar {
   width: 100%;
@@ -834,6 +745,7 @@ watch(openedRecipe, (newRecipe) => {
 .timer-toggle-action {
   align-self: flex-start;
 }
+
 .empty-state-box {
   width: 100%;
   padding: 64px 24px;
@@ -865,48 +777,6 @@ watch(openedRecipe, (newRecipe) => {
   font-size: 0.9rem;
   color: var(--text-muted);
   margin-bottom: 8px;
-}
-
-@media (max-width: 1024px) {
-  .hero-recipe-banner {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .navbar-inner {
-    padding: 12px 16px;
-  }
-  .nav-pill-text {
-    display: none;
-  }
-  .practice-widgets-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}
-
-.modal-recipe-body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.modal-meta-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.modal-subtitle {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-top: 4px;
 }
 
 .modal-recipe-content {
@@ -974,5 +844,24 @@ watch(openedRecipe, (newRecipe) => {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .hero-recipe-banner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar-inner {
+    padding: 12px 16px;
+  }
+  .nav-pill-text {
+    display: none;
+  }
+  .practice-widgets-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 </style>
