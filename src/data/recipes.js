@@ -11,7 +11,7 @@ import imgBanosh from '../images/banosh.jpg'
 import imgPasta from '../images/pasta.jpg'
 import imgMedovik from '../images/medovik.jpg'
 
-export const RECIPE_OF_DAY_ID = 1
+export const RECIPE_OF_DAY_ID = 5
 
 export const recipesList = [
   {
