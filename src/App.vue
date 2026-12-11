@@ -140,7 +140,7 @@ watch(viewMode, (newMode) => {
         <p class="results-count-text">{{ resultsCountText }}</p>
 
         <div v-if="loading" class="empty-state-box">
-          <h3 class="empty-state-title">Завантажуємо рецепти…</h3>
+          <h3 class="empty-state-title">Завантажуємо рецепти з бази…</h3>
         </div>
 
         <div v-else-if="error" class="empty-state-box">
@@ -148,21 +148,21 @@ watch(viewMode, (newMode) => {
           <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes()" />
         </div>
 
-        <div v-else-if="!filteredRecipes.length" class="empty-state-box">
-          <img :src="iconSearch" alt="" class="empty-state-icon" />
-          <h3 class="empty-state-title">Нічого не знайдено</h3>
-          <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
-          <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
-        </div>
-
         <component
           :is="currentViewComponent"
-          v-else
+          v-if="filteredRecipes.length > 0"
           :recipes="filteredRecipes"
           :favorite-ids="favoriteIds"
           @toggle-favorite="toggleFavorite"
           @select-recipe="openRecipeModal"
         />
+
+        <div v-else-if="!loading && !error" class="empty-state-box">
+          <img :src="iconSearch" alt="" class="empty-state-icon" />
+          <h3 class="empty-state-title">Нічого не знайдено</h3>
+          <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
+          <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
+        </div>
       </section>
 
       <RecipeOfDayWidgets
