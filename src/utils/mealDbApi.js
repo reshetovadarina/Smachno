@@ -86,3 +86,17 @@ export async function fetchRecipesFromApi(searchQuery = '') {
   const meals = data.meals || []
   return meals.map(mapMealToRecipe)
 }
+export async function fetchRecipeById(id) {
+  const cleanId = encodeURIComponent(String(id || '').trim())
+  if (!cleanId) return null
+
+  const response = await fetch(`https://themealdb.com{cleanId}`)
+
+  if (!response.ok) {
+    throw new Error('Сервер відповів помилкою ' + response.status)
+  }
+
+  const data = await response.json()
+  const meal = Array.isArray(data.meals) ? data.meals[0] : null
+  return meal ? mapMealToRecipe(meal) : null
+}

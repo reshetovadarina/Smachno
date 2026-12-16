@@ -1,10 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import AppNavbar from './components/AppNavbar.vue'
-import RecipeQuickModal from './components/RecipeQuickModal.vue'
-
 import { useTheme } from './composables/useTheme.js'
 import { useRecipes } from './composables/useRecipes.js'
 import { useFavorites } from './composables/useFavorites.js'
@@ -16,23 +13,8 @@ const { recipes, recipeOfDay, isLoading, error, loadRecipes, addRecipe } = useRe
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
 
-const selectedRecipe = ref(null)
-
-const modalCalculatedIngredients = computed(() =>
-  calculateIngredients(selectedRecipe.value?.ingredients)
-)
-
-const openRecipeModal = (recipe) => {
-  selectedRecipe.value = recipe
-}
-
-const closeRecipeModal = () => {
-  selectedRecipe.value = null
-}
-
-const openRecipeDetails = (recipe) => {
+const openRecipePage = (recipe) => {
   if (!recipe) return
-  selectedRecipe.value = null
   router.push(`/recipe/${recipe.id}`)
 }
 </script>
@@ -59,18 +41,7 @@ const openRecipeDetails = (recipe) => {
       :decrease-portions="decreasePortions"
       :increase-portions="increasePortions"
       :calculate-ingredients="calculateIngredients"
-      :open-recipe-modal="openRecipeModal"
-    />
-
-    <RecipeQuickModal
-      v-if="selectedRecipe"
-      :recipe="selectedRecipe"
-      :portions="portions"
-      :is-favorite="isFavorite(selectedRecipe.id)"
-      :calculated-ingredients="modalCalculatedIngredients"
-      @close="closeRecipeModal"
-      @open-details="openRecipeDetails"
-      @toggle-favorite="toggleFavorite"
+      :open-recipe-modal="openRecipePage"
     />
   </main>
 </template>
