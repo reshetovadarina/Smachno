@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import FavoritesView from '../views/FavoritesView.vue'
 import AddRecipeView from '../views/AddRecipeView.vue'
 import RecipeDetailsView from '../views/RecipeDetailsView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
 
 const routes = [
   {
@@ -27,7 +28,8 @@ const routes = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/'
+    name: 'not-found',
+    component: NotFoundView
   }
 ]
 
