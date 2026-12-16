@@ -58,77 +58,79 @@ watch(viewMode, (newMode) => {
 </script>
 
 <template>
-  <RecipeOfDayBanner v-if="recipeOfDay" :recipe="recipeOfDay" :portions="portions" />
+  <div>
+    <RecipeOfDayBanner v-if="recipeOfDay" :recipe="recipeOfDay" :portions="portions" />
 
-  <section>
-    <h2 class="catalog-heading">Каталог рецептів</h2>
+    <section>
+      <h2 class="catalog-heading">Каталог рецептів</h2>
 
-    <div class="catalog-controls-bar">
-      <div class="catalog-filters-grow">
-        <RecipeFilters
-          v-model:search-query="searchQuery"
-          v-model:selected-category="selectedCategory"
-        />
+      <div class="catalog-controls-bar">
+        <div class="catalog-filters-grow">
+          <RecipeFilters
+            v-model:search-query="searchQuery"
+            v-model:selected-category="selectedCategory"
+          />
+        </div>
+
+        <div class="view-mode-switcher" role="group" aria-label="Вигляд списку">
+          <button
+            type="button"
+            class="view-mode-btn"
+            :class="{ 'is-active': viewMode === 'grid' }"
+            aria-label="Сітка"
+            @click="viewMode = 'grid'"
+          >
+            <img :src="iconGrid" alt="" class="view-mode-icon" />
+          </button>
+
+          <button
+            type="button"
+            class="view-mode-btn"
+            :class="{ 'is-active': viewMode === 'list' }"
+            aria-label="Список"
+            @click="viewMode = 'list'"
+          >
+            <img :src="iconList" alt="" class="view-mode-icon" />
+          </button>
+        </div>
       </div>
 
-      <div class="view-mode-switcher" role="group" aria-label="Вигляд списку">
-        <button
-          type="button"
-          class="view-mode-btn"
-          :class="{ 'is-active': viewMode === 'grid' }"
-          aria-label="Сітка"
-          @click="viewMode = 'grid'"
-        >
-          <img :src="iconGrid" alt="" class="view-mode-icon" />
-        </button>
+      <p class="results-count-text">{{ resultsCountText }}</p>
 
-        <button
-          type="button"
-          class="view-mode-btn"
-          :class="{ 'is-active': viewMode === 'list' }"
-          aria-label="Список"
-          @click="viewMode = 'list'"
-        >
-          <img :src="iconList" alt="" class="view-mode-icon" />
-        </button>
+      <div v-if="isLoading" class="empty-state-box">
+        <h3 class="empty-state-title">Завантажуємо рецепти…</h3>
       </div>
-    </div>
 
-    <p class="results-count-text">{{ resultsCountText }}</p>
+      <div v-else-if="error" class="empty-state-box">
+        <h3 class="empty-state-title">Не вдалося завантажити рецепти</h3>
+        <p class="empty-state-desc">{{ error }}</p>
+        <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes" />
+      </div>
 
-    <div v-if="isLoading" class="empty-state-box">
-      <h3 class="empty-state-title">Завантажуємо рецепти…</h3>
-    </div>
+      <div v-else-if="!filteredRecipes.length" class="empty-state-box">
+        <img :src="iconSearch" alt="" class="empty-state-icon" />
+        <h3 class="empty-state-title">Нічого не знайдено</h3>
+        <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
+        <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
+      </div>
 
-    <div v-else-if="error" class="empty-state-box">
-      <h3 class="empty-state-title">Не вдалося завантажити рецепти</h3>
-      <p class="empty-state-desc">{{ error }}</p>
-      <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes" />
-    </div>
+      <component
+        :is="currentViewComponent"
+        v-else
+        :recipes="filteredRecipes"
+        :favorite-ids="favoriteIds"
+        @toggle-favorite="toggleFavorite"
+        @select-recipe="openRecipeModal"
+      />
+    </section>
 
-    <div v-else-if="!filteredRecipes.length" class="empty-state-box">
-      <img :src="iconSearch" alt="" class="empty-state-icon" />
-      <h3 class="empty-state-title">Нічого не знайдено</h3>
-      <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
-      <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
-    </div>
-
-    <component
-      :is="currentViewComponent"
-      v-else
-      :recipes="filteredRecipes"
-      :favorite-ids="favoriteIds"
-      @toggle-favorite="toggleFavorite"
-      @select-recipe="openRecipeModal"
+    <RecipeOfDayWidgets
+      v-if="recipeOfDay"
+      :recipe="recipeOfDay"
+      :portions="portions"
+      :ingredients="calculatedIngredients"
+      @decrease-portions="decreasePortions"
+      @increase-portions="increasePortions"
     />
-  </section>
-
-  <RecipeOfDayWidgets
-    v-if="recipeOfDay"
-    :recipe="recipeOfDay"
-    :portions="portions"
-    :ingredients="calculatedIngredients"
-    @decrease-portions="decreasePortions"
-    @increase-portions="increasePortions"
-  />
+  </div>
 </template>
