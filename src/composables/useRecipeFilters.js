@@ -1,8 +1,41 @@
-import { ref, computed, unref } from 'vue'
+import { ref, computed, watch, unref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 export function useRecipeFilters(recipes, { activePage, isFavorite } = {}) {
-  const query = ref('')
-  const category = ref('')
+  const route = useRoute()
+  const router = useRouter()
+
+  const query = ref(String(route.query.q || ''))
+  const category = ref(String(route.query.category || ''))
+
+  watch([query, category], ([newQuery, newCategory]) => {
+    const nextQuery = { ...route.query }
+
+    if (newQuery.trim()) {
+      nextQuery.q = newQuery.trim()
+    } else {
+      delete nextQuery.q
+    }
+
+    if (newCategory) {
+      nextQuery.category = newCategory
+    } else {
+      delete nextQuery.category
+    }
+
+    router.replace({ query: nextQuery })
+  })
+
+  watch(
+    () => route.query,
+    (routeQuery) => {
+      const urlQ = String(routeQuery.q || '')
+      const urlCategory = String(routeQuery.category || '')
+
+      if (query.value !== urlQ) query.value = urlQ
+      if (category.value !== urlCategory) category.value = urlCategory
+    }
+  )
 
   const filteredRecipes = computed(() => {
     const search = query.value.trim().toLowerCase()
