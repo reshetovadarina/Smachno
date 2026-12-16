@@ -2,10 +2,6 @@
 import iconChefHat from '../icons/chef-hat.svg'
 
 defineProps({
-  activePage: {
-    type: String,
-    required: true
-  },
   favoritesCount: {
     type: Number,
     default: 0
@@ -16,48 +12,32 @@ defineProps({
   }
 })
 
-defineEmits(['update:activePage', 'toggle-theme'])
+defineEmits(['toggle-theme'])
 </script>
+
 <template>
   <header class="app-navbar">
     <div class="navbar-inner">
-      <div class="brand-logo" @click="$emit('update:activePage', 'catalog')">
+      <RouterLink to="/" class="brand-logo">
         <span class="brand-badge">
           <img :src="iconChefHat" alt="Логотип Смачно" class="brand-icon" />
         </span>
         <span class="brand-name">Смачно</span>
-      </div>
+      </RouterLink>
 
-      <div class="navbar-actions">
-        <button
-          type="button"
-          class="nav-pill"
-          :class="{ 'is-active': activePage === 'catalog' }"
-          @click="$emit('update:activePage', 'catalog')"
-        >
+      <nav class="navbar-actions" aria-label="Головна навігація">
+        <RouterLink to="/" class="nav-pill" exact-active-class="is-active">
           <span class="nav-pill-text">Каталог</span>
-        </button>
+        </RouterLink>
 
-        <button
-          type="button"
-          class="nav-pill"
-          :class="{ 'is-active': activePage === 'favorites' }"
-          @click="$emit('update:activePage', 'favorites')"
-        >
+        <RouterLink to="/favorites" class="nav-pill" active-class="is-active">
           <span class="nav-pill-text">Обране</span>
           <span v-if="favoritesCount > 0" class="nav-fav-count">{{ favoritesCount }}</span>
-        </button>
+        </RouterLink>
 
-        <button
-          type="button"
-          class="nav-pill"
-          :class="{ 'is-active': activePage === 'add' }"
-          @click="$emit('update:activePage', activePage === 'add' ? 'catalog' : 'add')"
-        >
-          <span class="nav-pill-text">
-            {{ activePage === 'add' ? 'Каталог' : 'Додати рецепт' }}
-          </span>
-        </button>
+        <RouterLink to="/add" class="nav-pill" active-class="is-active">
+          <span class="nav-pill-text">Додати рецепт</span>
+        </RouterLink>
 
         <button
           type="button"
@@ -67,7 +47,7 @@ defineEmits(['update:activePage', 'toggle-theme'])
         >
           <img :src="themeToggle.icon" alt="Тема" class="theme-icon" />
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 </template>
@@ -92,6 +72,7 @@ defineEmits(['update:activePage', 'toggle-theme'])
   gap: 10px;
   color: var(--text-primary);
   cursor: pointer;
+  text-decoration: none;
 }
 
 .brand-badge {
@@ -141,6 +122,7 @@ defineEmits(['update:activePage', 'toggle-theme'])
   transition:
     background-color 0.2s,
     color 0.2s;
+  text-decoration: none;
 }
 
 .nav-pill.is-active {

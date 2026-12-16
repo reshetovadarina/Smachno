@@ -1,179 +1,66 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
-import { VIEW_MODE_STORAGE_KEY, PAGE_STORAGE_KEY } from './data/constants.js'
-import { validateViewMode, validateActivePage } from './utils/validation.js'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+
 import AppNavbar from './components/AppNavbar.vue'
-import RecipeOfDayBanner from './components/RecipeOfDayBanner.vue'
-import RecipeOfDayWidgets from './components/RecipeOfDayWidgets.vue'
 import RecipeQuickModal from './components/RecipeQuickModal.vue'
-import RecipeGrid from './components/RecipeGrid.vue'
-import RecipeList from './components/RecipeList.vue'
-import RecipeFilters from './components/RecipeFilters.vue'
-import BaseButton from './components/Base/BaseButton.vue'
-import RecipeDetails from './components/RecipeDetails.vue'
-import AddRecipeForm from './components/AddRecipeForm.vue'
 
 import { useTheme } from './composables/useTheme.js'
 import { useRecipes } from './composables/useRecipes.js'
 import { useFavorites } from './composables/useFavorites.js'
 import { usePortions } from './composables/usePortions.js'
-import { useRecipeNavigation } from './composables/useRecipeNavigation.js'
 
-import iconList from './icons/list.svg'
-import iconSearch from './icons/search.svg'
-import iconGrid from './icons/grid.svg'
-
+const router = useRouter()
 const { themeToggle, toggleTheme } = useTheme()
+const { recipes, recipeOfDay, isLoading, error, loadRecipes, addRecipe } = useRecipes()
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
-const activePage = ref(validateActivePage(localStorage.getItem(PAGE_STORAGE_KEY)))
 
-const {
-  recipes,
-  recipeOfDay,
-  loading,
-  error,
-  searchQuery,
-  selectedCategory,
-  filteredRecipes,
-  resultsCountText,
-  loadRecipes,
-  addRecipe,
-  resetFilters
-} = useRecipes({ activePage, isFavorite })
+const selectedRecipe = ref(null)
 
-const {
-  selectedRecipe,
-  openedRecipe,
-  openRecipeModal,
-  closeRecipeModal,
-  openRecipeDetails,
-  closeRecipeDetails
-} = useRecipeNavigation(recipes, activePage)
-
-const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
-
-const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
-const calculatedIngredients = computed(() => calculateIngredients(recipeOfDay.value?.ingredients))
 const modalCalculatedIngredients = computed(() =>
   calculateIngredients(selectedRecipe.value?.ingredients)
 )
 
-const handleAddRecipe = (newRecipe) => {
-  addRecipe(newRecipe)
-  activePage.value = 'catalog'
+const openRecipeModal = (recipe) => {
+  selectedRecipe.value = recipe
 }
 
-watch(viewMode, (newMode) => {
-  localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
-})
+const closeRecipeModal = () => {
+  selectedRecipe.value = null
+}
+
+const openRecipeDetails = (recipe) => {
+  if (!recipe) return
+  selectedRecipe.value = null
+  router.push(`/recipe/${recipe.id}`)
+}
 </script>
+
 <template>
   <AppNavbar
-    v-model:active-page="activePage"
     :favorites-count="favoriteIds.length"
     :theme-toggle="themeToggle"
     @toggle-theme="toggleTheme"
   />
 
   <main class="container">
-    <AddRecipeForm
-      v-if="activePage === 'add'"
-      @add-recipe="handleAddRecipe"
-      @cancel="activePage = 'catalog'"
-    />
-
-    <RecipeDetails
-      v-else-if="activePage === 'details' && openedRecipe"
-      :recipe="openedRecipe"
+    <RouterView
+      :recipes="recipes"
+      :recipe-of-day="recipeOfDay"
+      :is-loading="isLoading"
+      :error="error"
+      :load-recipes="loadRecipes"
+      :add-recipe="addRecipe"
+      :favorite-ids="favoriteIds"
+      :is-favorite="isFavorite"
+      :toggle-favorite="toggleFavorite"
       :portions="portions"
-      :is-favorite="isFavorite(openedRecipe.id)"
-      @back="closeRecipeDetails"
-      @toggle-favorite="toggleFavorite"
-      @decrease-portions="decreasePortions"
-      @increase-portions="increasePortions"
+      :decrease-portions="decreasePortions"
+      :increase-portions="increasePortions"
+      :calculate-ingredients="calculateIngredients"
+      :open-recipe-modal="openRecipeModal"
     />
-
-    <template v-else>
-      <RecipeOfDayBanner
-        v-if="activePage === 'catalog' && recipeOfDay"
-        :recipe="recipeOfDay"
-        :portions="portions"
-      />
-
-      <section>
-        <h2 class="catalog-heading">
-          {{ activePage === 'favorites' ? 'Обрані рецепти' : 'Каталог рецептів' }}
-        </h2>
-
-        <div class="catalog-controls-bar">
-          <div class="catalog-filters-grow">
-            <RecipeFilters
-              v-model:search-query="searchQuery"
-              v-model:selected-category="selectedCategory"
-            />
-          </div>
-
-          <div class="view-mode-switcher" role="group" aria-label="Вигляд списку">
-            <button
-              type="button"
-              class="view-mode-btn"
-              :class="{ 'is-active': viewMode === 'grid' }"
-              aria-label="Сітка"
-              @click="viewMode = 'grid'"
-            >
-              <img :src="iconGrid" alt="" class="view-mode-icon" />
-            </button>
-
-            <button
-              type="button"
-              class="view-mode-btn"
-              :class="{ 'is-active': viewMode === 'list' }"
-              aria-label="Список"
-              @click="viewMode = 'list'"
-            >
-              <img :src="iconList" alt="" class="view-mode-icon" />
-            </button>
-          </div>
-        </div>
-
-        <p class="results-count-text">{{ resultsCountText }}</p>
-
-        <div v-if="loading" class="empty-state-box">
-          <h3 class="empty-state-title">Завантажуємо рецепти з бази…</h3>
-        </div>
-
-        <div v-else-if="error" class="empty-state-box">
-          <p class="empty-state-desc">{{ error }}</p>
-          <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipes()" />
-        </div>
-
-        <component
-          :is="currentViewComponent"
-          v-if="filteredRecipes.length > 0"
-          :recipes="filteredRecipes"
-          :favorite-ids="favoriteIds"
-          @toggle-favorite="toggleFavorite"
-          @select-recipe="openRecipeModal"
-        />
-
-        <div v-else-if="!loading && !error" class="empty-state-box">
-          <img :src="iconSearch" alt="" class="empty-state-icon" />
-          <h3 class="empty-state-title">Нічого не знайдено</h3>
-          <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
-          <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
-        </div>
-      </section>
-
-      <RecipeOfDayWidgets
-        v-if="activePage === 'catalog' && recipeOfDay"
-        :recipe="recipeOfDay"
-        :portions="portions"
-        :ingredients="calculatedIngredients"
-        @decrease-portions="decreasePortions"
-        @increase-portions="increasePortions"
-      />
-    </template>
 
     <RecipeQuickModal
       v-if="selectedRecipe"
@@ -188,7 +75,7 @@ watch(viewMode, (newMode) => {
   </main>
 </template>
 
-<style scoped>
+<style>
 .catalog-heading {
   font-family: var(--font-display);
   font-size: 32px;
