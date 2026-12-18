@@ -1,9 +1,14 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useQuery } from '@tanstack/vue-query'
 import { fetchRecipeById } from '../utils/mealDbApi.js'
 import RecipeDetails from '../components/RecipeDetails.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
+
+defineOptions({
+  inheritAttrs: false
+})
 
 const props = defineProps({
   recipes: { type: Array, required: true },
@@ -17,43 +22,25 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 
-const currentRecipe = ref(null)
-const isFetching = ref(false)
-const fetchError = ref(null)
+const recipeId = computed(() => String(route.params.id || ''))
 
-async function loadRecipeByRouteId() {
-  const id = route.params.id
-  if (!id) {
-    currentRecipe.value = null
-    return
-  }
-
-  const existing = props.recipes.find((item) => String(item.id) === String(id))
-  if (existing) {
-    currentRecipe.value = existing
-    fetchError.value = null
-    return
-  }
-
-  isFetching.value = true
-  fetchError.value = null
-  try {
-    currentRecipe.value = await fetchRecipeById(id)
-  } catch (e) {
-    fetchError.value = e.message
-    currentRecipe.value = null
-  } finally {
-    isFetching.value = false
-  }
-}
-
-watch(
-  () => [route.params.id, props.recipes.length],
-  () => {
-    loadRecipeByRouteId()
-  },
-  { immediate: true }
+const existingRecipe = computed(
+  () => props.recipes.find((item) => String(item.id) === recipeId.value) || null
 )
+
+const {
+  data: fetchedRecipe,
+  isPending,
+  error: fetchError,
+  refetch
+} = useQuery({
+  queryKey: ['recipe', recipeId],
+  queryFn: () => fetchRecipeById(recipeId.value),
+  enabled: computed(() => Boolean(recipeId.value) && !existingRecipe.value)
+})
+
+const currentRecipe = computed(() => existingRecipe.value || fetchedRecipe.value || null)
+const isFetching = computed(() => !existingRecipe.value && isPending.value)
 </script>
 
 <template>
@@ -63,8 +50,8 @@ watch(
 
   <div v-else-if="fetchError" class="empty-state-box">
     <h3 class="empty-state-title">Помилка завантаження рецепта</h3>
-    <p class="empty-state-desc">{{ fetchError }}</p>
-    <BaseButton variant="secondary" label="Спробувати ще раз" @click="loadRecipeByRouteId" />
+    <p class="empty-state-desc">{{ fetchError.message }}</p>
+    <BaseButton variant="secondary" label="Спробувати ще раз" @click="refetch()" />
   </div>
 
   <RecipeDetails
