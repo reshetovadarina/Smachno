@@ -22,38 +22,37 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 
-const recipeId = computed(() => String(route.params.id || ''))
-
-const existingRecipe = computed(
-  () => props.recipes.find((item) => String(item.id) === recipeId.value) || null
-)
+const id = computed(() => String(route.params.id || ''))
 
 const {
-  data: fetchedRecipe,
+  data: apiRecipe,
   isPending,
-  error: fetchError,
+  error,
   refetch
 } = useQuery({
-  queryKey: ['recipe', recipeId],
-  queryFn: () => fetchRecipeById(recipeId.value),
-  enabled: computed(() => Boolean(recipeId.value) && !existingRecipe.value)
+  queryKey: ['recipe', id],
+  queryFn: ({ signal }) => fetchRecipeById(id.value, { signal }),
+  staleTime: 1000 * 60 * 5,
+  enabled: computed(() => Boolean(id.value))
 })
 
-const currentRecipe = computed(() => existingRecipe.value || fetchedRecipe.value || null)
-const isFetching = computed(() => !existingRecipe.value && isPending.value)
+const fallbackRecipe = computed(
+  () => props.recipes.find((item) => String(item.id) === id.value) || null
+)
+
+const currentRecipe = computed(() => apiRecipe.value || fallbackRecipe.value || null)
 </script>
 
 <template>
-  <div v-if="isFetching" class="empty-state-box">
+  <div v-if="isPending" class="empty-state-box">
     <h3 class="empty-state-title">Завантажуємо рецепт…</h3>
   </div>
 
-  <div v-else-if="fetchError" class="empty-state-box">
+  <div v-else-if="error && !fallbackRecipe" class="empty-state-box">
     <h3 class="empty-state-title">Помилка завантаження рецепта</h3>
-    <p class="empty-state-desc">{{ fetchError.message }}</p>
+    <p class="empty-state-desc">{{ error.message }}</p>
     <BaseButton variant="secondary" label="Спробувати ще раз" @click="refetch()" />
   </div>
-
   <RecipeDetails
     v-else-if="currentRecipe"
     :recipe="currentRecipe"

@@ -88,7 +88,7 @@ export async function fetchRecipeById(id, { signal } = {}) {
   const cleanId = encodeURIComponent(String(id || '').trim())
   if (!cleanId) return null
 
-  const data = await fetchJson('https://www.themealdb.com/api/json/v1/1/search.php?s=' + cleanId, {
+  const data = await fetchJson('https://themealdb.com/api/json/v1/1/lookup.php?i=' + cleanId, {
     signal
   })
   const meal = Array.isArray(data.meals) ? data.meals[0] : null
