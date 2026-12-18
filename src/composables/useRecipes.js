@@ -1,12 +1,11 @@
 import { ref, computed, watch, onUnmounted } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { RECIPE_OF_DAY_ID, recipesList } from '../data/recipes.js'
-import { CUSTOM_RECIPES_STORAGE_KEY } from '../data/constants.js'
-import { validateRecipesArray } from '../utils/validation.js'
 import { fetchRecipesFromApi } from '../utils/mealDbApi.js'
+import { fetchMyRecipes, createMyRecipe, deleteMyRecipe } from '../api/myRecipes.js'
 
 export function useRecipes() {
-  const customRecipes = ref(validateRecipesArray(localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY)))
+  const queryClient = useQueryClient()
 
   const query = ref('')
   const debouncedQuery = ref('')
@@ -24,6 +23,11 @@ export function useRecipes() {
     clearTimeout(debounceTimer)
   })
 
+  const { data: myRecipes } = useQuery({
+    queryKey: ['my-recipes'],
+    queryFn: fetchMyRecipes
+  })
+
   const {
     data: apiRecipes,
     isPending: isLoading,
@@ -34,10 +38,24 @@ export function useRecipes() {
     queryFn: ({ signal }) => fetchRecipesFromApi(debouncedQuery.value, { signal })
   })
 
+  const { mutateAsync: addRecipeMutation, isPending: isAdding } = useMutation({
+    mutationFn: createMyRecipe,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-recipes'] })
+    }
+  })
+
+  const { mutateAsync: deleteRecipeMutation, isPending: isDeleting } = useMutation({
+    mutationFn: deleteMyRecipe,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-recipes'] })
+    }
+  })
+
   const error = computed(() => queryError.value?.message || null)
 
   const recipes = computed(() => [
-    ...customRecipes.value,
+    ...(myRecipes.value || []),
     ...recipesList,
     ...(apiRecipes.value || [])
   ])
@@ -55,21 +73,23 @@ export function useRecipes() {
     () => recipes.value.find((recipe) => recipe.id === RECIPE_OF_DAY_ID) || recipes.value[0] || null
   )
 
-  const addRecipe = (newRecipe) => {
-    customRecipes.value.unshift(newRecipe)
-    localStorage.setItem(CUSTOM_RECIPES_STORAGE_KEY, JSON.stringify(customRecipes.value))
-  }
+  const addRecipe = (newRecipe) => addRecipeMutation(newRecipe)
+  const removeRecipe = (recipeId) => deleteRecipeMutation(recipeId)
 
   return {
     recipes,
+    myRecipes,
     filteredRecipes,
     recipeOfDay,
     query,
     debouncedQuery,
     category,
     isLoading,
+    isAdding,
+    isDeleting,
     error,
     loadRecipes,
-    addRecipe
+    addRecipe,
+    removeRecipe
   }
 }

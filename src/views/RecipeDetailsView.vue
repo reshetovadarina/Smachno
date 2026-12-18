@@ -16,7 +16,8 @@ const props = defineProps({
   isFavorite: { type: Function, required: true },
   toggleFavorite: { type: Function, required: true },
   decreasePortions: { type: Function, required: true },
-  increasePortions: { type: Function, required: true }
+  increasePortions: { type: Function, required: true },
+  removeRecipe: { type: Function, default: null }
 })
 
 const route = useRoute()
@@ -41,6 +42,12 @@ const fallbackRecipe = computed(
 )
 
 const currentRecipe = computed(() => apiRecipe.value || fallbackRecipe.value || null)
+
+const handleDeleteRecipe = async (recipeId) => {
+  if (!props.removeRecipe) return
+  await props.removeRecipe(recipeId)
+  router.push('/')
+}
 </script>
 
 <template>
@@ -62,6 +69,7 @@ const currentRecipe = computed(() => apiRecipe.value || fallbackRecipe.value || 
     @toggle-favorite="toggleFavorite"
     @decrease-portions="decreasePortions"
     @increase-portions="increasePortions"
+    @delete="handleDeleteRecipe"
   />
 
   <div v-else class="empty-state-box">

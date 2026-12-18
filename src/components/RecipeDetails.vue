@@ -25,7 +25,7 @@ const props = defineProps({
   }
 })
 
-defineEmits(['back', 'toggle-favorite', 'decrease-portions', 'increase-portions'])
+defineEmits(['back', 'toggle-favorite', 'decrease-portions', 'increase-portions', 'delete'])
 
 const calculatedIngredients = computed(() =>
   (props.recipe.ingredients || []).map((ingredient) => ({
@@ -41,14 +41,21 @@ const calculatedIngredients = computed(() =>
         <img :src="iconArrowLeft" alt="" class="back-arrow-icon" />
         <span>Назад до каталогу</span>
       </button>
-
-      <BaseButton
-        variant="secondary"
-        :heart-active="isFavorite"
-        :icon="iconHeart"
-        :label="isFavorite ? 'В обраному' : 'В обране'"
-        @click="$emit('toggle-favorite', recipe.id)"
-      />
+      <div class="details-top-actions">
+        <BaseButton
+          v-if="recipe.isCustom || String(recipe.id).startsWith('custom-')"
+          variant="secondary"
+          label="Видалити рецепт"
+          @click="$emit('delete', recipe.id)"
+        />
+        <BaseButton
+          variant="secondary"
+          :heart-active="isFavorite"
+          :icon="iconHeart"
+          :label="isFavorite ? 'В обраному' : 'В обране'"
+          @click="$emit('toggle-favorite', recipe.id)"
+        />
+      </div>
     </div>
     <div class="details-hero-card">
       <div class="details-media">
@@ -423,6 +430,11 @@ const calculatedIngredients = computed(() =>
   justify-content: center;
   flex-shrink: 0;
   margin-top: 2px;
+}
+.details-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 @media (max-width: 1024px) {
   .details-hero-card,
