@@ -1,3 +1,5 @@
+import { fetchJson } from './fetchJson.js'
+
 const CATEGORY_MAP = {
   Breakfast: 'Сніданок',
   Starter: 'Сніданок',
@@ -72,31 +74,23 @@ const mapMealToRecipe = (meal) => {
     steps: steps.length > 0 ? steps : ['Підготуйте інгредієнти та приготуйте страву до готовності.']
   }
 }
-export async function fetchRecipesFromApi(searchQuery = '') {
+export async function fetchRecipesFromApi(searchQuery = '', { signal } = {}) {
   const encodedQuery = encodeURIComponent(String(searchQuery).trim())
-  const response = await fetch(
-    'https://www.themealdb.com/api/json/v1/1/search.php?s=' + encodedQuery
+  const data = await fetchJson(
+    'https://www.themealdb.com/api/json/v1/1/search.php?s=' + encodedQuery,
+    { signal }
   )
-
-  if (!response.ok) {
-    throw new Error('Сервер відповів помилкою ' + response.status)
-  }
-
-  const data = await response.json()
   const meals = data.meals || []
   return meals.map(mapMealToRecipe)
 }
-export async function fetchRecipeById(id) {
+
+export async function fetchRecipeById(id, { signal } = {}) {
   const cleanId = encodeURIComponent(String(id || '').trim())
   if (!cleanId) return null
 
-  const response = await fetch(`https://themealdb.com{cleanId}`)
-
-  if (!response.ok) {
-    throw new Error('Сервер відповів помилкою ' + response.status)
-  }
-
-  const data = await response.json()
+  const data = await fetchJson('https://www.themealdb.com/api/json/v1/1/search.php?s=' + cleanId, {
+    signal
+  })
   const meal = Array.isArray(data.meals) ? data.meals[0] : null
   return meal ? mapMealToRecipe(meal) : null
 }
