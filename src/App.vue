@@ -9,7 +9,7 @@ import { usePortions } from './composables/usePortions.js'
 
 const router = useRouter()
 const { themeToggle, toggleTheme } = useTheme()
-const { recipes, recipeOfDay, isLoading, error, loadRecipes, addRecipe, removeRecipe } =
+const { recipes, recipeOfDay, isLoading, isAdding, error, loadRecipes, addRecipe, removeRecipe } =
   useRecipes()
 const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
@@ -32,6 +32,7 @@ const openRecipePage = (recipe) => {
       :recipes="recipes"
       :recipe-of-day="recipeOfDay"
       :is-loading="isLoading"
+      :is-adding="isAdding"
       :error="error"
       :load-recipes="loadRecipes"
       :add-recipe="addRecipe"

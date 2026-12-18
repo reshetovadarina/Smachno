@@ -9,6 +9,13 @@ import iconAlert from '../icons/alert-triangle.svg'
 import iconTrash from '../icons/trash.svg'
 import iconPlus from '../icons/plus.svg'
 
+defineProps({
+  isSubmitting: {
+    type: Boolean,
+    default: false
+  }
+})
+
 const emit = defineEmits(['add-recipe', 'cancel'])
 
 const savedDraft = validateRecipeDraft(localStorage.getItem(DRAFT_STORAGE_KEY))
@@ -284,8 +291,19 @@ watch(
       </div>
 
       <div class="form-actions-row">
-        <BaseButton variant="ghost" label="Скасувати" @click="handleCancel" />
-        <BaseButton type="submit" variant="primary" :icon="iconPlus" label="Зберегти рецепт" />
+        <BaseButton
+          variant="ghost"
+          label="Скасувати"
+          :disabled="isSubmitting"
+          @click="handleCancel"
+        />
+        <BaseButton
+          type="submit"
+          variant="primary"
+          :icon="iconPlus"
+          :label="isSubmitting ? 'Зберігаємо…' : 'Зберегти рецепт'"
+          :disabled="isSubmitting"
+        />
       </div>
     </form>
   </section>
