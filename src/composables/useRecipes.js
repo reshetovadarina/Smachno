@@ -1,8 +1,8 @@
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { RECIPE_OF_DAY_ID, recipesList } from '../data/recipes.js'
-import { fetchRecipesFromApi } from '../utils/mealDbApi.js'
+import { RECIPE_OF_DAY_ID } from '../data/constants.js'
+import { fetchRecipesFromApi, fetchRecipeById } from '../utils/mealDbApi.js'
 import { fetchMyRecipes, createMyRecipe, deleteMyRecipe } from '../api/myRecipes.js'
 import { useFiltersStore } from '../stores/filters.js'
 
@@ -26,6 +26,12 @@ export function useRecipes() {
     queryFn: ({ signal }) => fetchRecipesFromApi(debouncedQuery.value, { signal })
   })
 
+  const { data: recipeOfDayFromApi } = useQuery({
+    queryKey: ['recipe', RECIPE_OF_DAY_ID],
+    queryFn: ({ signal }) => fetchRecipeById(RECIPE_OF_DAY_ID, { signal }),
+    staleTime: 1000 * 60 * 5
+  })
+
   const { mutateAsync: addRecipeMutation, isPending: isAdding } = useMutation({
     mutationFn: createMyRecipe,
     onSuccess: () => {
@@ -42,15 +48,14 @@ export function useRecipes() {
 
   const error = computed(() => queryError.value?.message || null)
 
-  const recipes = computed(() => [
-    ...(myRecipes.value || []),
-    ...recipesList,
-    ...(apiRecipes.value || [])
-  ])
+  const recipes = computed(() => [...(myRecipes.value || []), ...(apiRecipes.value || [])])
 
-  const recipeOfDay = computed(
-    () => recipes.value.find((recipe) => recipe.id === RECIPE_OF_DAY_ID) || recipes.value[0] || null
-  )
+  const recipeOfDay = computed(() => {
+    if (recipeOfDayFromApi.value) {
+      return recipeOfDayFromApi.value
+    }
+    return (apiRecipes.value || [])[0] || (myRecipes.value || [])[0] || null
+  })
 
   const addRecipe = (newRecipe) => addRecipeMutation(newRecipe)
   const removeRecipe = (recipeId) => deleteRecipeMutation(recipeId)

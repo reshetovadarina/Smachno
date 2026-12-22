@@ -5,6 +5,7 @@ export const categoryOptions = [
   { label: 'Десерт', value: 'Десерт' }
 ]
 
+export const RECIPE_OF_DAY_ID = '53311'
 export const THEME_STORAGE_KEY = 'smachno-theme'
 export const PORTIONS_STORAGE_KEY = 'smachno-portions'
 export const FAVORITES_STORAGE_KEY = 'smachno-favorites'
