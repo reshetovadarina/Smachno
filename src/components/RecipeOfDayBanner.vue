@@ -4,18 +4,20 @@ import iconClock from '../icons/clock.svg'
 import iconList from '../icons/list.svg'
 
 defineProps({
-  recipe: {
-    type: Object,
-    required: true
-  },
-  portions: {
-    type: Number,
-    required: true
-  }
+  recipe: { type: Object, required: true },
+  portions: { type: Number, default: 2 }
 })
+
+defineEmits(['select-recipe'])
 </script>
 <template>
-  <section class="hero-recipe-banner">
+  <section
+    class="hero-recipe-banner"
+    role="button"
+    tabindex="0"
+    @click="$emit('select-recipe', recipe)"
+    @keydown.enter="$emit('select-recipe', recipe)"
+  >
     <div class="hero-media">
       <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" />
     </div>
@@ -61,6 +63,16 @@ defineProps({
   width: 100%;
   margin-bottom: 56px;
   min-height: 300px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hero-recipe-banner:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-default);
 }
 
 .hero-media {

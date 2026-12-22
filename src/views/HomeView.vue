@@ -51,7 +51,12 @@ watch(viewMode, (newMode) => {
 </script>
 <template>
   <div>
-    <RecipeOfDayBanner v-if="recipeOfDay" :recipe="recipeOfDay" :portions="portions" />
+    <RecipeOfDayBanner
+      v-if="recipeOfDay"
+      :recipe="recipeOfDay"
+      :portions="portions"
+      @select-recipe="openRecipePage"
+    />
 
     <section>
       <h2 class="catalog-heading">Каталог рецептів</h2>
