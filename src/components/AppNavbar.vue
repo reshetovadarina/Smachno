@@ -10,7 +10,7 @@ defineProps({
   }
 })
 
-const themeContext = inject(THEME_KEY)
+const { themeToggle, toggleTheme } = inject(THEME_KEY)
 </script>
 
 <template>
@@ -38,13 +38,12 @@ const themeContext = inject(THEME_KEY)
         </RouterLink>
 
         <button
-          v-if="themeContext"
           type="button"
           class="theme-toggle-btn"
-          :aria-label="themeContext.themeToggle.value.ariaLabel"
-          @click="themeContext.toggleTheme"
+          :aria-label="themeToggle.ariaLabel"
+          @click="toggleTheme"
         >
-          <img :src="themeContext.themeToggle.value.icon" alt="Тема" class="theme-icon" />
+          <img :src="themeToggle.icon" alt="Тема" class="theme-icon" />
         </button>
       </nav>
     </div>
