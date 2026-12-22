@@ -3,25 +3,17 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { fetchRecipeById } from '../utils/mealDbApi.js'
+import { useRecipes } from '../composables/useRecipes.js'
+import { usePortions } from '../composables/usePortions.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 import RecipeDetails from '../components/RecipeDetails.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
 
-defineOptions({
-  inheritAttrs: false
-})
-
-const props = defineProps({
-  recipes: { type: Array, required: true },
-  portions: { type: Number, required: true },
-  decreasePortions: { type: Function, required: true },
-  increasePortions: { type: Function, required: true },
-  removeRecipe: { type: Function, default: null }
-})
-
 const route = useRoute()
 const router = useRouter()
 const favoritesStore = useFavoritesStore()
+const { recipes, removeRecipe } = useRecipes()
+const { portions, decreasePortions, increasePortions } = usePortions()
 
 const id = computed(() => String(route.params.id || ''))
 
@@ -38,14 +30,13 @@ const {
 })
 
 const fallbackRecipe = computed(
-  () => props.recipes.find((item) => String(item.id) === id.value) || null
+  () => recipes.value.find((item) => String(item.id) === id.value) || null
 )
 
 const currentRecipe = computed(() => apiRecipe.value || fallbackRecipe.value || null)
 
 const handleDeleteRecipe = async (recipeId) => {
-  if (!props.removeRecipe) return
-  await props.removeRecipe(recipeId)
+  await removeRecipe(recipeId)
   router.push('/')
 }
 </script>

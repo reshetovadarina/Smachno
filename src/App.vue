@@ -1,49 +1,23 @@
 <script setup>
 import { provide } from 'vue'
-import { useRouter } from 'vue-router'
 import { THEME_KEY } from './data/constants.js'
 import AppNavbar from './components/AppNavbar.vue'
 import { useTheme } from './composables/useTheme.js'
-import { useRecipes } from './composables/useRecipes.js'
-import { usePortions } from './composables/usePortions.js'
 
-const router = useRouter()
 const { isDark, themeToggle, toggleTheme } = useTheme()
-const { recipes, recipeOfDay, isLoading, isAdding, error, loadRecipes, addRecipe, removeRecipe } =
-  useRecipes()
-const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
 
 provide(THEME_KEY, {
   isDark,
   themeToggle,
   toggleTheme
 })
-
-const openRecipePage = (recipe) => {
-  if (!recipe) return
-  router.push(`/recipe/${recipe.id}`)
-}
 </script>
 
 <template>
   <AppNavbar />
 
   <main class="container">
-    <RouterView
-      :recipes="recipes"
-      :recipe-of-day="recipeOfDay"
-      :is-loading="isLoading"
-      :is-adding="isAdding"
-      :error="error"
-      :load-recipes="loadRecipes"
-      :add-recipe="addRecipe"
-      :remove-recipe="removeRecipe"
-      :portions="portions"
-      :decrease-portions="decreasePortions"
-      :increase-portions="increasePortions"
-      :calculate-ingredients="calculateIngredients"
-      :open-recipe-modal="openRecipePage"
-    />
+    <RouterView />
   </main>
 </template>
 

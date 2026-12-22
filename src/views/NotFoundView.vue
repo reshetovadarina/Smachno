@@ -1,10 +1,6 @@
 <script setup>
 import BaseButton from '../components/Base/BaseButton.vue'
 import iconUtensils from '../icons/utensils.svg'
-
-defineOptions({
-  inheritAttrs: false
-})
 </script>
 
 <template>

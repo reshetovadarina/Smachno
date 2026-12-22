@@ -1,24 +1,17 @@
 <script setup>
 import { useRouter } from 'vue-router'
+import { useRecipes } from '../composables/useRecipes.js'
 import AddRecipeForm from '../components/AddRecipeForm.vue'
 
-defineOptions({
-  inheritAttrs: false
-})
-
-const props = defineProps({
-  addRecipe: { type: Function, required: true },
-  isAdding: { type: Boolean, default: false }
-})
-
 const router = useRouter()
+const { addRecipe, isAdding } = useRecipes()
 
 const onAddRecipe = async (newRecipe) => {
-  await props.addRecipe(newRecipe)
+  await addRecipe(newRecipe)
   router.push('/')
 }
 </script>
 
 <template>
-  <AddRecipeForm :is-submitting="isAdding" @add-recipe="onAddRecipe" @cancel="$router.push('/')" />
+  <AddRecipeForm :is-submitting="isAdding" @add-recipe="onAddRecipe" @cancel="router.push('/')" />
 </template>

@@ -1,8 +1,11 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { VIEW_MODE_STORAGE_KEY } from '../data/constants.js'
 import { validateViewMode } from '../utils/validation.js'
+import { useRecipes } from '../composables/useRecipes.js'
 import { useRecipeFilters } from '../composables/useRecipeFilters.js'
+import { usePortions } from '../composables/usePortions.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 
 import RecipeOfDayBanner from '../components/RecipeOfDayBanner.vue'
@@ -16,24 +19,10 @@ import iconGrid from '../icons/grid.svg'
 import iconList from '../icons/list.svg'
 import iconSearch from '../icons/search.svg'
 
-defineOptions({
-  inheritAttrs: false
-})
-
-const props = defineProps({
-  recipes: { type: Array, required: true },
-  recipeOfDay: { type: Object, default: null },
-  isLoading: { type: Boolean, default: false },
-  error: { type: String, default: null },
-  loadRecipes: { type: Function, required: true },
-  portions: { type: Number, required: true },
-  decreasePortions: { type: Function, required: true },
-  increasePortions: { type: Function, required: true },
-  calculateIngredients: { type: Function, required: true },
-  openRecipeModal: { type: Function, required: true }
-})
-
+const router = useRouter()
 const favoritesStore = useFavoritesStore()
+const { recipes, recipeOfDay, isLoading, error, loadRecipes } = useRecipes()
+const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
 
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
@@ -44,17 +33,17 @@ const {
   filteredRecipes,
   resultsCountText,
   resetFilters
-} = useRecipeFilters(
-  computed(() => props.recipes),
-  {
-    activePage: 'catalog',
-    isFavorite: favoritesStore.isFavorite
-  }
-)
+} = useRecipeFilters(recipes, {
+  activePage: 'catalog',
+  isFavorite: favoritesStore.isFavorite
+})
 
-const calculatedIngredients = computed(() =>
-  props.calculateIngredients(props.recipeOfDay?.ingredients)
-)
+const calculatedIngredients = computed(() => calculateIngredients(recipeOfDay.value?.ingredients))
+
+const openRecipePage = (recipe) => {
+  if (!recipe) return
+  router.push(`/recipe/${recipe.id}`)
+}
 
 watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
@@ -123,7 +112,7 @@ watch(viewMode, (newMode) => {
         :recipes="filteredRecipes"
         :favorite-ids="favoritesStore.favoriteIds"
         @toggle-favorite="favoritesStore.toggleFavorite"
-        @select-recipe="openRecipeModal"
+        @select-recipe="openRecipePage"
       />
     </section>
 
