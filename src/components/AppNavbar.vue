@@ -2,16 +2,18 @@
 import { inject } from 'vue'
 import { THEME_KEY } from '../data/constants.js'
 import { useFavoritesStore } from '../stores/favorites.js'
+import { useFiltersStore } from '../stores/filters.js'
 import iconChefHat from '../icons/chef-hat.svg'
 
 const { themeToggle, toggleTheme } = inject(THEME_KEY)
 const favoritesStore = useFavoritesStore()
+const filtersStore = useFiltersStore()
 </script>
 
 <template>
   <header class="app-navbar">
     <div class="navbar-inner">
-      <RouterLink to="/" class="brand-logo">
+      <RouterLink to="/" class="brand-logo" @click="filtersStore.resetFilters">
         <span class="brand-badge">
           <img :src="iconChefHat" alt="Логотип Смачно" class="brand-icon" />
         </span>
@@ -19,6 +21,16 @@ const favoritesStore = useFavoritesStore()
       </RouterLink>
 
       <nav class="navbar-actions" aria-label="Головна навігація">
+        <button
+          v-if="filtersStore.hasActiveFilters"
+          type="button"
+          class="nav-pill"
+          title="Скинути активний пошук та категорію"
+          @click="filtersStore.resetFilters"
+        >
+          <span class="nav-pill-text">Скинути фільтр ✕</span>
+        </button>
+
         <RouterLink to="/" class="nav-pill" exact-active-class="is-active">
           <span class="nav-pill-text">Каталог</span>
         </RouterLink>

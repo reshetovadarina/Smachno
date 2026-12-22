@@ -1,41 +1,32 @@
-import { ref, computed, watch, unref } from 'vue'
+import { computed, watch, unref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useFiltersStore } from '../stores/filters.js'
 
 export function useRecipeFilters(recipes, { activePage, isFavorite } = {}) {
   const route = useRoute()
   const router = useRouter()
+  const filtersStore = useFiltersStore()
+  const { query, category } = storeToRefs(filtersStore)
 
-  const query = ref(String(route.query.q || ''))
-  const category = ref(String(route.query.category || ''))
+  if (route.query.q && query.value !== String(route.query.q)) {
+    filtersStore.setSearchQuery(route.query.q)
+  }
+  if (route.query.category && category.value !== String(route.query.category)) {
+    filtersStore.setCategory(route.query.category)
+  }
 
   watch([query, category], ([newQuery, newCategory]) => {
     const nextQuery = { ...route.query }
 
-    if (newQuery.trim()) {
-      nextQuery.q = newQuery.trim()
-    } else {
-      delete nextQuery.q
-    }
+    if (newQuery.trim()) nextQuery.q = newQuery.trim()
+    else delete nextQuery.q
 
-    if (newCategory) {
-      nextQuery.category = newCategory
-    } else {
-      delete nextQuery.category
-    }
+    if (newCategory) nextQuery.category = newCategory
+    else delete nextQuery.category
 
     router.replace({ query: nextQuery })
   })
-
-  watch(
-    () => route.query,
-    (routeQuery) => {
-      const urlQ = String(routeQuery.q || '')
-      const urlCategory = String(routeQuery.category || '')
-
-      if (query.value !== urlQ) query.value = urlQ
-      if (category.value !== urlCategory) category.value = urlCategory
-    }
-  )
 
   const filteredRecipes = computed(() => {
     const search = query.value.trim().toLowerCase()
@@ -57,16 +48,11 @@ export function useRecipeFilters(recipes, { activePage, isFavorite } = {}) {
     return `Знайдено: ${count} рецептів`
   })
 
-  const resetFilters = () => {
-    query.value = ''
-    category.value = ''
-  }
-
   return {
     query,
     category,
     filteredRecipes,
     resultsCountText,
-    resetFilters
+    resetFilters: filtersStore.resetFilters
   }
 }

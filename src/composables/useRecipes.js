@@ -1,27 +1,15 @@
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import { RECIPE_OF_DAY_ID, recipesList } from '../data/recipes.js'
 import { fetchRecipesFromApi } from '../utils/mealDbApi.js'
 import { fetchMyRecipes, createMyRecipe, deleteMyRecipe } from '../api/myRecipes.js'
+import { useFiltersStore } from '../stores/filters.js'
 
 export function useRecipes() {
   const queryClient = useQueryClient()
-
-  const query = ref('')
-  const debouncedQuery = ref('')
-  const category = ref('')
-
-  let debounceTimer = null
-  watch(query, (newVal) => {
-    clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => {
-      debouncedQuery.value = newVal.trim()
-    }, 400)
-  })
-
-  onUnmounted(() => {
-    clearTimeout(debounceTimer)
-  })
+  const filtersStore = useFiltersStore()
+  const { debouncedQuery, category } = storeToRefs(filtersStore)
 
   const { data: myRecipes } = useQuery({
     queryKey: ['my-recipes'],
@@ -60,15 +48,6 @@ export function useRecipes() {
     ...(apiRecipes.value || [])
   ])
 
-  const filteredRecipes = computed(() => {
-    const search = debouncedQuery.value.toLowerCase()
-    return recipes.value.filter((recipe) => {
-      const matchesSearch = !search || recipe.title.toLowerCase().includes(search)
-      const matchesCategory = !category.value || recipe.category === category.value
-      return matchesSearch && matchesCategory
-    })
-  })
-
   const recipeOfDay = computed(
     () => recipes.value.find((recipe) => recipe.id === RECIPE_OF_DAY_ID) || recipes.value[0] || null
   )
@@ -79,11 +58,7 @@ export function useRecipes() {
   return {
     recipes,
     myRecipes,
-    filteredRecipes,
     recipeOfDay,
-    query,
-    debouncedQuery,
-    category,
     isLoading,
     isAdding,
     isDeleting,
