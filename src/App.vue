@@ -51,46 +51,6 @@ provide(THEME_KEY, {
   flex: 1;
 }
 
-.view-mode-switcher {
-  display: inline-flex;
-  align-items: center;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  padding: 4px;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.view-mode-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  border: none;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.view-mode-btn.is-active {
-  background-color: var(--accent-soft);
-}
-
-.view-mode-icon {
-  width: 18px;
-  height: 18px;
-  opacity: 0.65;
-  filter: var(--icon-filter);
-}
-
-.view-mode-btn.is-active .view-mode-icon {
-  opacity: 1;
-  filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
-}
-
 .empty-state-box {
   width: 100%;
   padding: 64px 24px;
