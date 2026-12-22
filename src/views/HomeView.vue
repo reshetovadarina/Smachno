@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { VIEW_MODE_STORAGE_KEY } from '../data/constants.js'
 import { validateViewMode } from '../utils/validation.js'
 import { useRecipeFilters } from '../composables/useRecipeFilters.js'
+import { useFavoritesStore } from '../stores/favorites.js'
 
 import RecipeOfDayBanner from '../components/RecipeOfDayBanner.vue'
 import RecipeOfDayWidgets from '../components/RecipeOfDayWidgets.vue'
@@ -15,21 +16,24 @@ import iconGrid from '../icons/grid.svg'
 import iconList from '../icons/list.svg'
 import iconSearch from '../icons/search.svg'
 
+defineOptions({
+  inheritAttrs: false
+})
+
 const props = defineProps({
   recipes: { type: Array, required: true },
   recipeOfDay: { type: Object, default: null },
   isLoading: { type: Boolean, default: false },
   error: { type: String, default: null },
   loadRecipes: { type: Function, required: true },
-  favoriteIds: { type: Array, required: true },
-  isFavorite: { type: Function, required: true },
-  toggleFavorite: { type: Function, required: true },
   portions: { type: Number, required: true },
   decreasePortions: { type: Function, required: true },
   increasePortions: { type: Function, required: true },
   calculateIngredients: { type: Function, required: true },
   openRecipeModal: { type: Function, required: true }
 })
+
+const favoritesStore = useFavoritesStore()
 
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
@@ -44,7 +48,7 @@ const {
   computed(() => props.recipes),
   {
     activePage: 'catalog',
-    isFavorite: props.isFavorite
+    isFavorite: favoritesStore.isFavorite
   }
 )
 
@@ -56,7 +60,6 @@ watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
 })
 </script>
-
 <template>
   <div>
     <RecipeOfDayBanner v-if="recipeOfDay" :recipe="recipeOfDay" :portions="portions" />
@@ -118,8 +121,8 @@ watch(viewMode, (newMode) => {
         :is="currentViewComponent"
         v-else
         :recipes="filteredRecipes"
-        :favorite-ids="favoriteIds"
-        @toggle-favorite="toggleFavorite"
+        :favorite-ids="favoritesStore.favoriteIds"
+        @toggle-favorite="favoritesStore.toggleFavorite"
         @select-recipe="openRecipeModal"
       />
     </section>

@@ -1,18 +1,22 @@
 <script setup>
 import { computed } from 'vue'
 import { useRecipeFilters } from '../composables/useRecipeFilters.js'
+import { useFavoritesStore } from '../stores/favorites.js'
 import RecipeFilters from '../components/RecipeFilters.vue'
 import RecipeGrid from '../components/RecipeGrid.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
 import iconSearch from '../icons/search.svg'
 
+defineOptions({
+  inheritAttrs: false
+})
+
 const props = defineProps({
   recipes: { type: Array, required: true },
-  favoriteIds: { type: Array, required: true },
-  isFavorite: { type: Function, required: true },
-  toggleFavorite: { type: Function, required: true },
   openRecipeModal: { type: Function, required: true }
 })
+
+const favoritesStore = useFavoritesStore()
 
 const {
   query: searchQuery,
@@ -23,7 +27,7 @@ const {
   computed(() => props.recipes),
   {
     activePage: 'favorites',
-    isFavorite: props.isFavorite
+    isFavorite: favoritesStore.isFavorite
   }
 )
 </script>
@@ -46,8 +50,8 @@ const {
     <RecipeGrid
       v-if="filteredRecipes.length > 0"
       :recipes="filteredRecipes"
-      :favorite-ids="favoriteIds"
-      @toggle-favorite="toggleFavorite"
+      :favorite-ids="favoritesStore.favoriteIds"
+      @toggle-favorite="favoritesStore.toggleFavorite"
       @select-recipe="openRecipeModal"
     />
 

@@ -5,15 +5,13 @@ import { THEME_KEY } from './data/constants.js'
 import AppNavbar from './components/AppNavbar.vue'
 import { useTheme } from './composables/useTheme.js'
 import { useRecipes } from './composables/useRecipes.js'
-import { useFavorites } from './composables/useFavorites.js'
 import { usePortions } from './composables/usePortions.js'
 
 const router = useRouter()
+const { isDark, themeToggle, toggleTheme } = useTheme()
 const { recipes, recipeOfDay, isLoading, isAdding, error, loadRecipes, addRecipe, removeRecipe } =
   useRecipes()
-const { favoriteIds, isFavorite, toggleFavorite } = useFavorites()
 const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
-const { isDark, themeToggle, toggleTheme } = useTheme()
 
 provide(THEME_KEY, {
   isDark,
@@ -28,7 +26,7 @@ const openRecipePage = (recipe) => {
 </script>
 
 <template>
-  <AppNavbar :favorites-count="favoriteIds.length" />
+  <AppNavbar />
 
   <main class="container">
     <RouterView
@@ -40,9 +38,6 @@ const openRecipePage = (recipe) => {
       :load-recipes="loadRecipes"
       :add-recipe="addRecipe"
       :remove-recipe="removeRecipe"
-      :favorite-ids="favoriteIds"
-      :is-favorite="isFavorite"
-      :toggle-favorite="toggleFavorite"
       :portions="portions"
       :decrease-portions="decreasePortions"
       :increase-portions="increasePortions"

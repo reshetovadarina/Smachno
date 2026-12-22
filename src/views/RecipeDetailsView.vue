@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { fetchRecipeById } from '../utils/mealDbApi.js'
+import { useFavoritesStore } from '../stores/favorites.js'
 import RecipeDetails from '../components/RecipeDetails.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
 
@@ -13,8 +14,6 @@ defineOptions({
 const props = defineProps({
   recipes: { type: Array, required: true },
   portions: { type: Number, required: true },
-  isFavorite: { type: Function, required: true },
-  toggleFavorite: { type: Function, required: true },
   decreasePortions: { type: Function, required: true },
   increasePortions: { type: Function, required: true },
   removeRecipe: { type: Function, default: null }
@@ -22,6 +21,7 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
+const favoritesStore = useFavoritesStore()
 
 const id = computed(() => String(route.params.id || ''))
 
@@ -51,7 +51,7 @@ const handleDeleteRecipe = async (recipeId) => {
 </script>
 
 <template>
-  <div v-if="isPending" class="empty-state-box">
+  <div v-if="isPending && !fallbackRecipe" class="empty-state-box">
     <h3 class="empty-state-title">Завантажуємо рецепт…</h3>
   </div>
 
@@ -60,13 +60,14 @@ const handleDeleteRecipe = async (recipeId) => {
     <p class="empty-state-desc">{{ error.message }}</p>
     <BaseButton variant="secondary" label="Спробувати ще раз" @click="refetch()" />
   </div>
+
   <RecipeDetails
     v-else-if="currentRecipe"
     :recipe="currentRecipe"
     :portions="portions"
-    :is-favorite="isFavorite(currentRecipe.id)"
+    :is-favorite="favoritesStore.isFavorite(currentRecipe.id)"
     @back="router.push('/')"
-    @toggle-favorite="toggleFavorite"
+    @toggle-favorite="favoritesStore.toggleFavorite"
     @decrease-portions="decreasePortions"
     @increase-portions="increasePortions"
     @delete="handleDeleteRecipe"

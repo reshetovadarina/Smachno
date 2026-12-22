@@ -1,16 +1,11 @@
 <script setup>
 import { inject } from 'vue'
 import { THEME_KEY } from '../data/constants.js'
+import { useFavoritesStore } from '../stores/favorites.js'
 import iconChefHat from '../icons/chef-hat.svg'
 
-defineProps({
-  favoritesCount: {
-    type: Number,
-    default: 0
-  }
-})
-
 const { themeToggle, toggleTheme } = inject(THEME_KEY)
+const favoritesStore = useFavoritesStore()
 </script>
 
 <template>
@@ -30,7 +25,9 @@ const { themeToggle, toggleTheme } = inject(THEME_KEY)
 
         <RouterLink to="/favorites" class="nav-pill" active-class="is-active">
           <span class="nav-pill-text">Обране</span>
-          <span v-if="favoritesCount > 0" class="nav-fav-count">{{ favoritesCount }}</span>
+          <span v-if="favoritesStore.favoritesCount > 0" class="nav-fav-count">
+            {{ favoritesStore.favoritesCount }}
+          </span>
         </RouterLink>
 
         <RouterLink to="/add" class="nav-pill" active-class="is-active">
