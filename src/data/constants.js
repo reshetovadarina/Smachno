@@ -13,5 +13,5 @@ export const PAGE_STORAGE_KEY = 'smachno-active-page'
 export const CUSTOM_RECIPES_STORAGE_KEY = 'smachno-custom-recipes'
 export const DRAFT_STORAGE_KEY = 'smachno-add-recipe-draft'
 export const OPENED_RECIPE_STORAGE_KEY = 'smachno-opened-recipe-id'
-
+export const THEME_KEY = Symbol('theme')
 export const DEFAULT_PORTIONS = 4

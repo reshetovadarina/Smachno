@@ -1,18 +1,16 @@
 <script setup>
+import { inject } from 'vue'
+import { THEME_KEY } from '../data/constants.js'
 import iconChefHat from '../icons/chef-hat.svg'
 
 defineProps({
   favoritesCount: {
     type: Number,
     default: 0
-  },
-  themeToggle: {
-    type: Object,
-    required: true
   }
 })
 
-defineEmits(['toggle-theme'])
+const themeContext = inject(THEME_KEY)
 </script>
 
 <template>
@@ -40,17 +38,19 @@ defineEmits(['toggle-theme'])
         </RouterLink>
 
         <button
+          v-if="themeContext"
           type="button"
           class="theme-toggle-btn"
-          :aria-label="themeToggle.ariaLabel"
-          @click="$emit('toggle-theme')"
+          :aria-label="themeContext.themeToggle.value.ariaLabel"
+          @click="themeContext.toggleTheme"
         >
-          <img :src="themeToggle.icon" alt="Тема" class="theme-icon" />
+          <img :src="themeContext.themeToggle.value.icon" alt="Тема" class="theme-icon" />
         </button>
       </nav>
     </div>
   </header>
 </template>
+
 <style scoped>
 .app-navbar {
   width: 100%;

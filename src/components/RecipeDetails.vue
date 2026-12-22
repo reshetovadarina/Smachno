@@ -1,7 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { inject, computed } from 'vue'
 import BaseButton from './Base/BaseButton.vue'
 import CookingTimer from './CookingTimer.vue'
+import { THEME_KEY } from '../data/constants.js'
 
 import iconArrowLeft from '../icons/arrow-left.svg'
 import iconLeaf from '../icons/leaf.svg'
@@ -26,6 +27,7 @@ const props = defineProps({
 })
 
 defineEmits(['back', 'toggle-favorite', 'decrease-portions', 'increase-portions', 'delete'])
+const { isDark } = inject(THEME_KEY)
 
 const calculatedIngredients = computed(() =>
   (props.recipe.ingredients || []).map((ingredient) => ({
@@ -35,124 +37,126 @@ const calculatedIngredients = computed(() =>
 )
 </script>
 <template>
-  <section class="recipe-details-page">
-    <div class="details-top-bar">
-      <button type="button" class="back-to-catalog-btn" @click="$emit('back')">
-        <img :src="iconArrowLeft" alt="" class="back-arrow-icon" />
-        <span>Назад до каталогу</span>
-      </button>
-      <div class="details-top-actions">
-        <BaseButton
-          v-if="recipe.isCustom || String(recipe.id).startsWith('custom-')"
-          variant="secondary"
-          label="Видалити рецепт"
-          @click="$emit('delete', recipe.id)"
-        />
-        <BaseButton
-          variant="secondary"
-          :heart-active="isFavorite"
-          :icon="iconHeart"
-          :label="isFavorite ? 'В обраному' : 'В обране'"
-          @click="$emit('toggle-favorite', recipe.id)"
-        />
-      </div>
-    </div>
-    <div class="details-hero-card">
-      <div class="details-media">
-        <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="details-img" />
-        <div v-else class="details-placeholder">
-          <img :src="iconUtensils" alt="" class="details-placeholder-icon" />
+  <article class="recipe-card" :class="{ 'is-dark': isDark }">
+    <section class="recipe-details-page">
+      <div class="details-top-bar">
+        <button type="button" class="back-to-catalog-btn" @click="$emit('back')">
+          <img :src="iconArrowLeft" alt="" class="back-arrow-icon" />
+          <span>Назад до каталогу</span>
+        </button>
+        <div class="details-top-actions">
+          <BaseButton
+            v-if="recipe.isCustom || String(recipe.id).startsWith('custom-')"
+            variant="secondary"
+            label="Видалити рецепт"
+            @click="$emit('delete', recipe.id)"
+          />
+          <BaseButton
+            variant="secondary"
+            :heart-active="isFavorite"
+            :icon="iconHeart"
+            :label="isFavorite ? 'В обраному' : 'В обране'"
+            @click="$emit('toggle-favorite', recipe.id)"
+          />
         </div>
       </div>
-
-      <div class="details-info">
-        <div class="badge-row">
-          <span class="category-badge-pill type-breakfast">{{ recipe.category }}</span>
-          <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
-            <img :src="iconLeaf" alt="" class="icon-leaf" />
-            Вегетаріанська
-          </span>
+      <div class="details-hero-card">
+        <div class="details-media">
+          <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="details-img" />
+          <div v-else class="details-placeholder">
+            <img :src="iconUtensils" alt="" class="details-placeholder-icon" />
+          </div>
         </div>
 
-        <h1 class="details-title">{{ recipe.title }}</h1>
-
-        <div class="details-meta-row">
-          <span class="meta-item">
-            <img :src="iconClock" alt="" class="icon-clock" />
-            {{ recipe.cookingTime }} хв
-          </span>
-          <span class="meta-item">
-            <img :src="iconList" alt="" class="icon-list" />
-            {{ recipe.ingredients?.length || recipe.ingredientsCount }} інгредієнтів
-          </span>
-          <span class="meta-item"> {{ portions }} порц. </span>
-        </div>
-      </div>
-    </div>
-    <div class="details-content-grid">
-      <div class="details-ingredients-card">
-        <div class="ingredients-header">
-          <div>
-            <h3 class="ingredients-title">Інгредієнти</h3>
-            <span class="ingredients-count-badge">
-              Інгредієнтів: {{ recipe.ingredients?.length || 0 }}
+        <div class="details-info">
+          <div class="badge-row">
+            <span class="category-badge-pill type-breakfast">{{ recipe.category }}</span>
+            <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
+              <img :src="iconLeaf" alt="" class="icon-leaf" />
+              Вегетаріанська
             </span>
           </div>
 
-          <div class="portions-counter">
-            <button
-              type="button"
-              class="portions-btn"
-              :disabled="portions <= 1"
-              aria-label="Зменшити кількість порцій"
-              @click="$emit('decrease-portions')"
-            >
-              −
-            </button>
+          <h1 class="details-title">{{ recipe.title }}</h1>
 
-            <div class="portions-info">
-              <span class="portions-value">{{ portions }}</span>
-              <span class="portions-label">порції</span>
-            </div>
-
-            <button
-              type="button"
-              class="portions-btn"
-              aria-label="Збільшити кількість порцій"
-              @click="$emit('increase-portions')"
-            >
-              +
-            </button>
+          <div class="details-meta-row">
+            <span class="meta-item">
+              <img :src="iconClock" alt="" class="icon-clock" />
+              {{ recipe.cookingTime }} хв
+            </span>
+            <span class="meta-item">
+              <img :src="iconList" alt="" class="icon-list" />
+              {{ recipe.ingredients?.length || recipe.ingredientsCount }} інгредієнтів
+            </span>
+            <span class="meta-item"> {{ portions }} порц. </span>
           </div>
         </div>
-
-        <ul class="ingredients-list">
-          <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
-            <div class="ingredient-name-wrapper">
-              <span class="ingredient-dot"></span>
-              <span class="ingredient-name">{{ item.name }}</span>
-            </div>
-            <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
-          </li>
-        </ul>
       </div>
+      <div class="details-content-grid">
+        <div class="details-ingredients-card">
+          <div class="ingredients-header">
+            <div>
+              <h3 class="ingredients-title">Інгредієнти</h3>
+              <span class="ingredients-count-badge">
+                Інгредієнтів: {{ recipe.ingredients?.length || 0 }}
+              </span>
+            </div>
 
-      <div class="details-right-column">
-        <CookingTimer :initial-minutes="recipe.cookingTime" />
+            <div class="portions-counter">
+              <button
+                type="button"
+                class="portions-btn"
+                :disabled="portions <= 1"
+                aria-label="Зменшити кількість порцій"
+                @click="$emit('decrease-portions')"
+              >
+                −
+              </button>
 
-        <div class="details-steps-card">
-          <h3 class="details-steps-title">Приготування</h3>
+              <div class="portions-info">
+                <span class="portions-value">{{ portions }}</span>
+                <span class="portions-label">порції</span>
+              </div>
 
-          <ol class="details-steps-list">
-            <li v-for="(step, index) in recipe.steps" :key="index" class="details-step-item">
-              <span class="details-step-num">{{ index + 1 }}</span>
-              <span class="details-step-text">{{ step }}</span>
+              <button
+                type="button"
+                class="portions-btn"
+                aria-label="Збільшити кількість порцій"
+                @click="$emit('increase-portions')"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <ul class="ingredients-list">
+            <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
+              <div class="ingredient-name-wrapper">
+                <span class="ingredient-dot"></span>
+                <span class="ingredient-name">{{ item.name }}</span>
+              </div>
+              <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
             </li>
-          </ol>
+          </ul>
+        </div>
+
+        <div class="details-right-column">
+          <CookingTimer :initial-minutes="recipe.cookingTime" />
+
+          <div class="details-steps-card">
+            <h3 class="details-steps-title">Приготування</h3>
+
+            <ol class="details-steps-list">
+              <li v-for="(step, index) in recipe.steps" :key="index" class="details-step-item">
+                <span class="details-step-num">{{ index + 1 }}</span>
+                <span class="details-step-text">{{ step }}</span>
+              </li>
+            </ol>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </article>
 </template>
 
 <style scoped>

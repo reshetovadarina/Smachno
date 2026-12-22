@@ -1,4 +1,6 @@
 <script setup>
+import { inject } from 'vue'
+import { THEME_KEY } from '../data/constants.js'
 import iconHeart from '../icons/heart.svg'
 import iconHeartFilled from '../icons/heart-filled.svg'
 import iconLeaf from '../icons/leaf.svg'
@@ -18,50 +20,53 @@ defineProps({
 })
 
 defineEmits(['toggle-favorite'])
+const { isDark } = inject(THEME_KEY)
 </script>
 <template>
-  <div class="recipe-card-horizontal">
-    <div class="list-media-wrapper">
-      <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="list-main-img" />
-      <div v-else class="list-placeholder-box">
-        <img :src="iconUtensils" alt="" class="placeholder-utensils-icon" />
+  <article class="recipe-card" :class="{ 'is-dark': isDark }">
+    <div class="recipe-card-horizontal">
+      <div class="list-media-wrapper">
+        <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="list-main-img" />
+        <div v-else class="list-placeholder-box">
+          <img :src="iconUtensils" alt="" class="placeholder-utensils-icon" />
+        </div>
       </div>
+
+      <div class="list-body-details">
+        <h3 class="list-recipe-title">{{ recipe.title }}</h3>
+
+        <div class="badge-row">
+          <span class="category-badge-pill type-breakfast">{{ recipe.category }}</span>
+
+          <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
+            <img :src="iconLeaf" alt="Листочок" class="icon-leaf" />
+            Вегетаріанська
+          </span>
+        </div>
+
+        <div class="list-meta-info-row">
+          <span class="meta-item">
+            <img :src="iconClock" alt="Годинник" class="icon-clock" />
+            {{ recipe.cookingTime }} хв
+          </span>
+          <span class="meta-item">
+            <img :src="iconList" alt="Список" class="icon-list" />
+            {{ recipe.ingredients?.length || recipe.ingredientsCount }} інгредієнтів
+          </span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="list-favorite-action"
+        :class="{ 'is-favorite': isFavorite }"
+        :aria-label="isFavorite ? 'Видалити з обраного' : 'В обране'"
+        @click.stop="$emit('toggle-favorite', recipe.id)"
+      >
+        <img :src="isFavorite ? iconHeartFilled : iconHeart" alt="В обране" class="icon-heart" />
+      </button>
     </div>
-
-    <div class="list-body-details">
-      <h3 class="list-recipe-title">{{ recipe.title }}</h3>
-
-      <div class="badge-row">
-        <span class="category-badge-pill type-breakfast">{{ recipe.category }}</span>
-
-        <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
-          <img :src="iconLeaf" alt="Листочок" class="icon-leaf" />
-          Вегетаріанська
-        </span>
-      </div>
-
-      <div class="list-meta-info-row">
-        <span class="meta-item">
-          <img :src="iconClock" alt="Годинник" class="icon-clock" />
-          {{ recipe.cookingTime }} хв
-        </span>
-        <span class="meta-item">
-          <img :src="iconList" alt="Список" class="icon-list" />
-          {{ recipe.ingredients?.length || recipe.ingredientsCount }} інгредієнтів
-        </span>
-      </div>
-    </div>
-
-    <button
-      type="button"
-      class="list-favorite-action"
-      :class="{ 'is-favorite': isFavorite }"
-      :aria-label="isFavorite ? 'Видалити з обраного' : 'В обране'"
-      @click.stop="$emit('toggle-favorite', recipe.id)"
-    >
-      <img :src="isFavorite ? iconHeartFilled : iconHeart" alt="В обране" class="icon-heart" />
-    </button>
-  </div>
+  </article>
 </template>
 
 <style scoped>
