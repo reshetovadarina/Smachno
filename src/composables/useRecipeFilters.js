@@ -2,6 +2,7 @@ import { computed, watch, unref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useFiltersStore } from '../stores/filters.js'
+import { pluralize } from '../utils/pluralize.js'
 
 export function useRecipeFilters(recipes, { activePage, isFavorite } = {}) {
   const route = useRoute()
@@ -43,9 +44,8 @@ export function useRecipeFilters(recipes, { activePage, isFavorite } = {}) {
 
   const resultsCountText = computed(() => {
     const count = filteredRecipes.value.length
-    if (count === 1) return 'Знайдено: 1 рецепт'
-    if (count >= 2 && count <= 4) return `Знайдено: ${count} рецепти`
-    return `Знайдено: ${count} рецептів`
+    const word = pluralize(count, ['рецепт', 'рецепти', 'рецептів'])
+    return `Знайдено: ${count} ${word}`
   })
 
   return {
