@@ -5,11 +5,9 @@ import { VIEW_MODE_STORAGE_KEY } from '../data/constants.js'
 import { validateViewMode } from '../utils/validation.js'
 import { useRecipes } from '../composables/useRecipes.js'
 import { useRecipeFilters } from '../composables/useRecipeFilters.js'
-import { usePortions } from '../composables/usePortions.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 
 import RecipeOfDayBanner from '../components/RecipeOfDayBanner.vue'
-import RecipeOfDayWidgets from '../components/RecipeOfDayWidgets.vue'
 import RecipeFilters from '../components/RecipeFilters.vue'
 import RecipeGrid from '../components/RecipeGrid.vue'
 import RecipeList from '../components/RecipeList.vue'
@@ -22,7 +20,6 @@ import iconSearch from '../icons/search.svg'
 const router = useRouter()
 const favoritesStore = useFavoritesStore()
 const { recipes, recipeOfDay, isLoading, error, loadRecipes } = useRecipes()
-const { portions, decreasePortions, increasePortions, calculateIngredients } = usePortions()
 
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
@@ -38,8 +35,6 @@ const {
   isFavorite: favoritesStore.isFavorite
 })
 
-const calculatedIngredients = computed(() => calculateIngredients(recipeOfDay.value?.ingredients))
-
 const openRecipePage = (recipe) => {
   if (!recipe) return
   router.push(`/recipe/${recipe.id}`)
@@ -49,12 +44,13 @@ watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
 })
 </script>
+
 <template>
   <div>
     <RecipeOfDayBanner
       v-if="recipeOfDay"
       :recipe="recipeOfDay"
-      :portions="portions"
+      :portions="2"
       @select-recipe="openRecipePage"
     />
 
@@ -120,15 +116,6 @@ watch(viewMode, (newMode) => {
         @select-recipe="openRecipePage"
       />
     </section>
-
-    <RecipeOfDayWidgets
-      v-if="recipeOfDay"
-      :recipe="recipeOfDay"
-      :portions="portions"
-      :ingredients="calculatedIngredients"
-      @decrease-portions="decreasePortions"
-      @increase-portions="increasePortions"
-    />
   </div>
 </template>
 
