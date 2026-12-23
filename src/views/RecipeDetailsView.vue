@@ -12,10 +12,16 @@ import BaseButton from '../components/Base/BaseButton.vue'
 const route = useRoute()
 const router = useRouter()
 const favoritesStore = useFavoritesStore()
-const { recipes, removeRecipe } = useRecipes()
+const { recipes, myRecipes, removeRecipe } = useRecipes()
 const { portions, decreasePortions, increasePortions } = usePortions()
 
 const id = computed(() => String(route.params.id || ''))
+
+const isCustom = computed(
+  () =>
+    id.value.startsWith('custom-') ||
+    (myRecipes.value || []).some((item) => String(item.id) === id.value)
+)
 
 const {
   data: apiRecipe,
@@ -26,7 +32,7 @@ const {
   queryKey: ['recipe', id],
   queryFn: ({ signal }) => fetchRecipeById(id.value, { signal }),
   staleTime: 1000 * 60 * 5,
-  enabled: computed(() => Boolean(id.value))
+  enabled: computed(() => Boolean(id.value) && !isCustom.value)
 })
 
 const fallbackRecipe = computed(
