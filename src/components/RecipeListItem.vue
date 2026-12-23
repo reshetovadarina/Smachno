@@ -1,5 +1,5 @@
 <script setup>
-import { inject } from 'vue'
+import { ref, inject } from 'vue'
 import { THEME_KEY } from '../data/constants.js'
 import iconHeart from '../icons/heart.svg'
 import iconHeartFilled from '../icons/heart-filled.svg'
@@ -7,6 +7,11 @@ import iconLeaf from '../icons/leaf.svg'
 import iconClock from '../icons/clock.svg'
 import iconList from '../icons/list.svg'
 import iconUtensils from '../icons/utensils.svg'
+
+const { isDark } = inject(THEME_KEY, {
+  isDark: ref(false),
+  toggleTheme: () => {}
+})
 
 defineProps({
   recipe: {
@@ -20,8 +25,8 @@ defineProps({
 })
 
 defineEmits(['toggle-favorite'])
-const { isDark } = inject(THEME_KEY)
 </script>
+
 <template>
   <article class="recipe-card" :class="{ 'is-dark': isDark }">
     <div class="recipe-card-horizontal">

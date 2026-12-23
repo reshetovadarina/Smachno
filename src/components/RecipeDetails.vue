@@ -1,8 +1,8 @@
 <script setup>
-import { inject, computed } from 'vue'
+import { ref, inject, computed } from 'vue'
+import { THEME_KEY } from '../data/constants.js'
 import BaseButton from './Base/BaseButton.vue'
 import CookingTimer from './CookingTimer.vue'
-import { THEME_KEY } from '../data/constants.js'
 
 import iconArrowLeft from '../icons/arrow-left.svg'
 import iconLeaf from '../icons/leaf.svg'
@@ -10,6 +10,11 @@ import iconClock from '../icons/clock.svg'
 import iconList from '../icons/list.svg'
 import iconHeart from '../icons/heart.svg'
 import iconUtensils from '../icons/utensils.svg'
+
+const { isDark } = inject(THEME_KEY, {
+  isDark: ref(false),
+  toggleTheme: () => {}
+})
 
 const props = defineProps({
   recipe: {
@@ -27,7 +32,6 @@ const props = defineProps({
 })
 
 defineEmits(['back', 'toggle-favorite', 'decrease-portions', 'increase-portions', 'delete'])
-const { isDark } = inject(THEME_KEY)
 
 const calculatedIngredients = computed(() =>
   (props.recipe.ingredients || []).map((ingredient) => ({

@@ -1,11 +1,17 @@
 <script setup>
-import { inject } from 'vue'
+import { ref, inject } from 'vue'
 import { THEME_KEY } from '../data/constants.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 import { useFiltersStore } from '../stores/filters.js'
 import iconChefHat from '../icons/chef-hat.svg'
+import iconMoon from '../icons/moon.svg'
 
-const { themeToggle, toggleTheme } = inject(THEME_KEY)
+const { themeToggle, toggleTheme } = inject(THEME_KEY, {
+  isDark: ref(false),
+  themeToggle: ref({ icon: iconMoon, ariaLabel: 'Увімкнути темну тему' }),
+  toggleTheme: () => {}
+})
+
 const favoritesStore = useFavoritesStore()
 const filtersStore = useFiltersStore()
 </script>
