@@ -1,9 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import FavoritesView from '../views/FavoritesView.vue'
-import AddRecipeView from '../views/AddRecipeView.vue'
-import RecipeDetailsView from '../views/RecipeDetailsView.vue'
-import NotFoundView from '../views/NotFoundView.vue'
 
 const routes = [
   {
@@ -14,31 +10,28 @@ const routes = [
   {
     path: '/favorites',
     name: 'favorites',
-    component: FavoritesView
+    component: () => import('../views/FavoritesView.vue')
   },
   {
     path: '/add',
     name: 'add',
-    component: AddRecipeView
+    component: () => import('../views/AddRecipeView.vue')
   },
   {
     path: '/recipe/:id',
     name: 'recipe-details',
-    component: RecipeDetailsView
+    component: () => import('../views/RecipeDetailsView.vue')
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    component: NotFoundView
+    component: () => import('../views/NotFoundView.vue')
   }
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
-  routes,
-  scrollBehavior() {
-    return { top: 0, behavior: 'smooth' }
-  }
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes
 })
 
 export default router
