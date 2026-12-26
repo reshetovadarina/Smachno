@@ -21,66 +21,17 @@ provide(THEME_KEY, {
   </main>
 </template>
 
-<style>
-.catalog-heading {
-  font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 24px;
-  text-align: left;
-}
-
-.results-count-text {
+<style scoped>
+.container {
+  width: 100%;
+  margin: 0;
+  padding: 32px 64px 64px;
   font-family: var(--font-text);
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--text-muted);
-  margin-top: 12px;
-  margin-bottom: 28px;
 }
 
-.catalog-controls-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
-
-.catalog-filters-grow {
-  flex: 1;
-}
-
-.empty-state-box {
-  width: 100%;
-  padding: 64px 24px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.empty-state-icon {
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  border-radius: 50%;
-  background-color: var(--accent-soft);
-  margin-bottom: 4px;
-  filter: var(--icon-filter);
-}
-
-.empty-state-title {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.empty-state-desc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-bottom: 8px;
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 16px 48px;
+  }
 }
 </style>

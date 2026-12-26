@@ -159,4 +159,15 @@ watch(viewMode, (newMode) => {
   opacity: 1;
   filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
 }
+
+.catalog-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.catalog-filters-grow {
+  flex: 1;
+}
 </style>
