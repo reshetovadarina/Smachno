@@ -1,10 +1,10 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { VIEW_MODE_STORAGE_KEY } from '../data/constants.js'
 import { validateViewMode } from '../utils/validation.js'
 import { useRecipes } from '../composables/useRecipes.js'
 import { useRecipeFilters } from '../composables/useRecipeFilters.js'
+import { useRecipeNavigation } from '../composables/useRecipeNavigation.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 
 import RecipeOfDayBanner from '../components/RecipeOfDayBanner.vue'
@@ -17,8 +17,8 @@ import iconGrid from '../icons/grid.svg'
 import iconList from '../icons/list.svg'
 import iconSearch from '../icons/search.svg'
 
-const router = useRouter()
 const favoritesStore = useFavoritesStore()
+const { openRecipePage } = useRecipeNavigation()
 const { recipes, recipeOfDay, isLoading, error, loadRecipes } = useRecipes()
 
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
@@ -34,11 +34,6 @@ const {
   activePage: 'catalog',
   isFavorite: favoritesStore.isFavorite
 })
-
-const openRecipePage = (recipe) => {
-  if (!recipe) return
-  router.push(`/recipe/${recipe.id}`)
-}
 
 watch(viewMode, (newMode) => {
   localStorage.setItem(VIEW_MODE_STORAGE_KEY, newMode)
