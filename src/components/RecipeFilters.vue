@@ -49,15 +49,20 @@ onMounted(() => {
   flex: 1;
 }
 
-@media (max-width: 768px) {
-  .filters-bar {
+@media (max-width: 640px) {
+  .filters-row,
+  .recipe-filters {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    width: 100%;
+    gap: 10px;
   }
 
-  .select-wrapper {
+  .search-input-wrap,
+  .search-box,
+  .category-select {
     width: 100%;
+    max-width: 100%;
   }
 }
 </style>

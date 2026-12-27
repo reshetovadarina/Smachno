@@ -450,4 +450,32 @@ const calculatedIngredients = computed(() =>
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 768px) {
+  .details-top-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .details-top-actions {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .details-hero,
+  .details-body-grid {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+
+  .details-title {
+    font-size: 1.6rem;
+  }
+
+  .details-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+}
 </style>

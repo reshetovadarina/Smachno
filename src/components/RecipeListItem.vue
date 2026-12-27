@@ -177,4 +177,16 @@ defineEmits(['toggle-favorite'])
 .list-favorite-action.is-favorite .icon-heart {
   filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
 }
+
+@media (max-width: 600px) {
+  .recipe-list-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recipe-list-media {
+    width: 100%;
+    height: 180px;
+  }
+}
 </style>

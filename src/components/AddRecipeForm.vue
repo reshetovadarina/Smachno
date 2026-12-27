@@ -588,4 +588,28 @@ watch(
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .form-card {
+    padding: 20px 16px;
+  }
+
+  .ingredient-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ingredient-row input {
+    flex: 1 1 100%;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
 </style>

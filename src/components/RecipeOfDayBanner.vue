@@ -132,4 +132,32 @@ defineEmits(['select-recipe'])
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 768px) {
+  .hero-recipe-banner {
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .hero-media {
+    width: 100%;
+    height: 200px;
+    flex: none;
+  }
+
+  .hero-content {
+    padding: 18px 16px;
+  }
+
+  .hero-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .hero-meta-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
 </style>

@@ -4,6 +4,22 @@
   padding: 0;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
 :root {
   --bg-canvas: #fbf6ef;
   --bg-surface: #ffffff;

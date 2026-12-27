@@ -165,4 +165,16 @@ watch(viewMode, (newMode) => {
 .catalog-filters-grow {
   flex: 1;
 }
+
+@media (max-width: 640px) {
+  .catalog-controls-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .catalog-filters-grow {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}
 </style>
