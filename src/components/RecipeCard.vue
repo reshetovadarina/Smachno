@@ -39,7 +39,12 @@ defineEmits(['toggle-favorite'])
           title="В обране"
           @click.stop="$emit('toggle-favorite', recipe.id)"
         >
-          <img :src="isFavorite ? iconHeartFilled : iconHeart" alt="В обране" class="icon-heart" />
+          <img
+            :src="isFavorite ? iconHeartFilled : iconHeart"
+            alt=""
+            aria-hidden="true"
+            class="icon-heart"
+          />
         </button>
       </div>
 
@@ -50,7 +55,7 @@ defineEmits(['toggle-favorite'])
           </span>
 
           <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
-            <img :src="iconLeaf" alt="Листочок" class="icon-leaf" />
+            <img :src="iconLeaf" alt="" aria-hidden="true" class="icon-leaf" />
             Вегетаріанська
           </span>
         </div>
@@ -59,11 +64,11 @@ defineEmits(['toggle-favorite'])
 
         <div class="card-meta-info-row">
           <span class="meta-item">
-            <img :src="iconClock" alt="Годинник" class="icon-clock" />
+            <img :src="iconClock" alt="" aria-hidden="true" class="icon-clock" />
             {{ recipe.cookingTime }} хв
           </span>
           <span class="meta-item">
-            <img :src="iconList" alt="Список" class="icon-list" />
+            <img :src="iconList" alt="" aria-hidden="true" class="icon-list" />
             {{ recipe.ingredientsCount }} інгредієнтів
           </span>
         </div>

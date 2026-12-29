@@ -48,7 +48,7 @@ const handleToggleThemeMobile = () => {
     <div class="navbar-inner">
       <RouterLink to="/" class="brand-logo" @click="handleLogoClick">
         <span class="brand-badge">
-          <img :src="iconChefHat" alt="Логотип Смачно" class="brand-icon" />
+          <img :src="iconChefHat" alt="" aria-hidden="true" class="brand-icon" />
         </span>
         <span class="brand-name">Смачно</span>
       </RouterLink>
@@ -86,7 +86,7 @@ const handleToggleThemeMobile = () => {
           :aria-label="themeToggle.ariaLabel"
           @click="toggleTheme"
         >
-          <img :src="themeToggle.icon" alt="Тема" class="theme-icon" />
+          <img :src="themeToggle.icon" alt="" aria-hidden="true" class="theme-icon" />
         </button>
       </nav>
 
@@ -97,7 +97,7 @@ const handleToggleThemeMobile = () => {
           :aria-label="themeToggle.ariaLabel"
           @click="toggleTheme"
         >
-          <img :src="themeToggle.icon" alt="Тема" class="theme-icon" />
+          <img :src="themeToggle.icon" alt="" aria-hidden="true" class="theme-icon" />
         </button>
 
         <button
@@ -107,7 +107,12 @@ const handleToggleThemeMobile = () => {
           aria-label="Відкрити меню"
           @click="isMobileMenuOpen = !isMobileMenuOpen"
         >
-          <img :src="isMobileMenuOpen ? iconClose : iconMenu" alt="Меню" class="burger-icon" />
+          <img
+            :src="isMobileMenuOpen ? iconClose : iconMenu"
+            alt=""
+            aria-hidden="true"
+            class="burger-icon"
+          />
         </button>
       </div>
     </div>

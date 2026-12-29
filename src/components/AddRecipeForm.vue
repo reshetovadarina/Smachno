@@ -185,7 +185,7 @@ watch(
     </div>
 
     <div v-if="errorCount > 0" class="validation-banner">
-      <img :src="iconAlert" alt="Попередження" class="validation-banner-icon" />
+      <img :src="iconAlert" alt="" aria-hidden="true" class="validation-banner-icon" />
       <span>Перевірте {{ validationBannerText }}, щоб зберегти рецепт</span>
     </div>
 
@@ -272,7 +272,7 @@ watch(
               aria-label="Видалити інгредієнт"
               @click="removeIngredient(index)"
             >
-              <img :src="iconTrash" alt="Видалити" class="remove-ing-icon" />
+              <img :src="iconTrash" alt="" aria-hidden="true" class="remove-ing-icon" />
             </button>
           </div>
         </div>
