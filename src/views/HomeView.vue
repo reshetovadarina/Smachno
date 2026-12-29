@@ -6,6 +6,7 @@ import { useRecipes } from '../composables/useRecipes.js'
 import { useRecipeFilters } from '../composables/useRecipeFilters.js'
 import { useRecipeNavigation } from '../composables/useRecipeNavigation.js'
 import { useFavoritesStore } from '../stores/favorites.js'
+import { usePortionsStore } from '../stores/portions.js'
 
 import RecipeOfDayBanner from '../components/RecipeOfDayBanner.vue'
 import RecipeFilters from '../components/RecipeFilters.vue'
@@ -18,6 +19,7 @@ import iconList from '../icons/list.svg'
 import iconSearch from '../icons/search.svg'
 
 const favoritesStore = useFavoritesStore()
+const portionsStore = usePortionsStore()
 const { openRecipePage } = useRecipeNavigation()
 const { recipes, recipeOfDay, isLoading, error, loadRecipes } = useRecipes()
 
@@ -45,7 +47,7 @@ watch(viewMode, (newMode) => {
     <RecipeOfDayBanner
       v-if="recipeOfDay"
       :recipe="recipeOfDay"
-      :portions="2"
+      :portions="portionsStore.portions"
       @select-recipe="openRecipePage"
     />
 

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, inject, computed } from 'vue'
 import { THEME_KEY, getCategoryBadgeClass } from '../data/constants.js'
+import { usePortionsStore } from '../stores/portions.js'
 import BaseButton from './Base/BaseButton.vue'
 import CookingTimer from './CookingTimer.vue'
 
@@ -16,13 +17,11 @@ const { isDark } = inject(THEME_KEY, {
   toggleTheme: () => {}
 })
 
+const portionsStore = usePortionsStore()
+
 const props = defineProps({
   recipe: {
     type: Object,
-    required: true
-  },
-  portions: {
-    type: Number,
     required: true
   },
   isFavorite: {
@@ -31,21 +30,22 @@ const props = defineProps({
   }
 })
 
-defineEmits(['back', 'toggle-favorite', 'decrease-portions', 'increase-portions', 'delete'])
+defineEmits(['back', 'toggle-favorite', 'delete'])
 
 const calculatedIngredients = computed(() =>
   (props.recipe.ingredients || []).map((ingredient) => ({
     ...ingredient,
-    totalAmount: Number((ingredient.amountPerPortion * props.portions).toFixed(2))
+    totalAmount: Number((ingredient.amountPerPortion * portionsStore.portions).toFixed(2))
   }))
 )
 </script>
+
 <template>
   <article class="recipe-card" :class="{ 'is-dark': isDark }">
     <section class="recipe-details-page">
       <div class="details-top-bar">
         <button type="button" class="back-to-catalog-btn" @click="$emit('back')">
-          <img :src="iconArrowLeft" alt="" class="back-arrow-icon" />
+          <img :src="iconArrowLeft" alt="" aria-hidden="true" class="back-arrow-icon" />
           <span>Назад до каталогу</span>
         </button>
         <div class="details-top-actions">
@@ -64,11 +64,12 @@ const calculatedIngredients = computed(() =>
           />
         </div>
       </div>
+
       <div class="details-hero-card">
         <div class="details-media">
           <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="details-img" />
           <div v-else class="details-placeholder">
-            <img :src="iconUtensils" alt="" class="details-placeholder-icon" />
+            <img :src="iconUtensils" alt="" aria-hidden="true" class="details-placeholder-icon" />
           </div>
         </div>
 
@@ -78,7 +79,7 @@ const calculatedIngredients = computed(() =>
               {{ recipe.category }}
             </span>
             <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
-              <img :src="iconLeaf" alt="" class="icon-leaf" />
+              <img :src="iconLeaf" alt="" aria-hidden="true" class="icon-leaf" />
               Вегетаріанська
             </span>
           </div>
@@ -87,17 +88,18 @@ const calculatedIngredients = computed(() =>
 
           <div class="details-meta-row">
             <span class="meta-item">
-              <img :src="iconClock" alt="" class="icon-clock" />
+              <img :src="iconClock" alt="" aria-hidden="true" class="icon-clock" />
               {{ recipe.cookingTime }} хв
             </span>
             <span class="meta-item">
-              <img :src="iconList" alt="" class="icon-list" />
+              <img :src="iconList" alt="" aria-hidden="true" class="icon-list" />
               {{ recipe.ingredients?.length || recipe.ingredientsCount }} інгредієнтів
             </span>
-            <span class="meta-item"> {{ portions }} порц. </span>
+            <span class="meta-item">{{ portionsStore.portions }} порц.</span>
           </div>
         </div>
       </div>
+
       <div class="details-content-grid">
         <div class="details-ingredients-card">
           <div class="ingredients-header">
@@ -112,15 +114,15 @@ const calculatedIngredients = computed(() =>
               <button
                 type="button"
                 class="portions-btn"
-                :disabled="portions <= 1"
+                :disabled="portionsStore.portions <= 1"
                 aria-label="Зменшити кількість порцій"
-                @click="$emit('decrease-portions')"
+                @click="portionsStore.decreasePortions"
               >
                 −
               </button>
 
               <div class="portions-info">
-                <span class="portions-value">{{ portions }}</span>
+                <span class="portions-value">{{ portionsStore.portions }}</span>
                 <span class="portions-label">порції</span>
               </div>
 
@@ -128,7 +130,7 @@ const calculatedIngredients = computed(() =>
                 type="button"
                 class="portions-btn"
                 aria-label="Збільшити кількість порцій"
-                @click="$emit('increase-portions')"
+                @click="portionsStore.increasePortions"
               >
                 +
               </button>

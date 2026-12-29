@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { fetchRecipeById } from '../utils/mealDbApi.js'
 import { useRecipes } from '../composables/useRecipes.js'
-import { usePortions } from '../composables/usePortions.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 import RecipeDetails from '../components/RecipeDetails.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
@@ -13,7 +12,6 @@ const route = useRoute()
 const router = useRouter()
 const favoritesStore = useFavoritesStore()
 const { recipes, myRecipes, removeRecipe } = useRecipes()
-const { portions, decreasePortions, increasePortions } = usePortions()
 
 const id = computed(() => String(route.params.id || ''))
 
@@ -61,12 +59,9 @@ const handleDeleteRecipe = async (recipeId) => {
   <RecipeDetails
     v-else-if="currentRecipe"
     :recipe="currentRecipe"
-    :portions="portions"
     :is-favorite="favoritesStore.isFavorite(currentRecipe.id)"
     @back="router.push('/')"
     @toggle-favorite="favoritesStore.toggleFavorite"
-    @decrease-portions="decreasePortions"
-    @increase-portions="increasePortions"
     @delete="handleDeleteRecipe"
   />
 
