@@ -1,6 +1,6 @@
 <script setup>
 import { ref, inject } from 'vue'
-import { THEME_KEY } from '../data/constants.js'
+import { THEME_KEY, getCategoryBadgeClass } from '../data/constants.js'
 import iconHeart from '../icons/heart.svg'
 import iconLeaf from '../icons/leaf.svg'
 import iconClock from '../icons/clock.svg'
@@ -45,7 +45,9 @@ defineEmits(['toggle-favorite'])
 
       <div class="card-body-details">
         <div class="badge-row">
-          <span class="category-badge-pill type-breakfast">{{ recipe.category }}</span>
+          <span class="category-badge-pill" :class="getCategoryBadgeClass(recipe.category)">
+            {{ recipe.category }}
+          </span>
 
           <span v-if="recipe.isVegetarian" class="category-badge-pill type-veg">
             <img :src="iconLeaf" alt="Листочок" class="icon-leaf" />

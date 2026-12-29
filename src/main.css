@@ -136,6 +136,21 @@ body {
   color: var(--text-primary);
 }
 
+.category-badge-pill.type-lunch {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.category-badge-pill.type-dinner {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.category-badge-pill.type-dessert {
+  background-color: #fce7f3;
+  color: #be185d;
+}
+
 .category-badge-pill.type-veg {
   background-color: var(--veg-soft);
   color: var(--veg-default);

@@ -16,3 +16,12 @@ export const DRAFT_STORAGE_KEY = 'smachno-add-recipe-draft'
 export const OPENED_RECIPE_STORAGE_KEY = 'smachno-opened-recipe-id'
 export const THEME_KEY = Symbol('theme')
 export const DEFAULT_PORTIONS = 4
+export const CATEGORY_BADGE_CLASSES = {
+  Сніданок: 'type-breakfast',
+  Обід: 'type-lunch',
+  Вечеря: 'type-dinner',
+  Десерт: 'type-dessert'
+}
+
+export const getCategoryBadgeClass = (category) =>
+  CATEGORY_BADGE_CLASSES[category] || 'type-breakfast'
