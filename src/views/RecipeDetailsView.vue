@@ -45,7 +45,6 @@ const handleDeleteRecipe = async (recipeId) => {
   router.push('/')
 }
 </script>
-
 <template>
   <AppLoader v-if="isPending && !fallbackRecipe" label="Завантажуємо рецепт…" />
 
@@ -58,6 +57,7 @@ const handleDeleteRecipe = async (recipeId) => {
   <RecipeDetails
     v-else-if="currentRecipe"
     :recipe="currentRecipe"
+    :is-custom="isCustom"
     :is-favorite="favoritesStore.isFavorite(currentRecipe.id)"
     @back="router.push('/')"
     @toggle-favorite="favoritesStore.toggleFavorite"

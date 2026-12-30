@@ -1,6 +1,6 @@
 <script setup>
 import { ref, inject, computed } from 'vue'
-import { THEME_KEY, getCategoryBadgeClass } from '../data/constants.js'
+import { THEME_KEY, getCategoryBadgeClass, CUSTOM_RECIPES_STORAGE_KEY } from '../data/constants.js'
 import { usePortionsStore } from '../stores/portions.js'
 import BaseButton from './Base/BaseButton.vue'
 import CookingTimer from './CookingTimer.vue'
@@ -25,6 +25,10 @@ const props = defineProps({
     type: Object,
     required: true
   },
+  isCustom: {
+    type: Boolean,
+    default: false
+  },
   isFavorite: {
     type: Boolean,
     default: false
@@ -32,6 +36,20 @@ const props = defineProps({
 })
 
 defineEmits(['back', 'toggle-favorite', 'delete'])
+
+const canDelete = computed(() => {
+  const currentId = String(props.recipe?.id || '')
+  if (!currentId) return false
+  if (props.isCustom || props.recipe?.isCustom || currentId.startsWith('custom-')) return true
+
+  try {
+    const raw = localStorage.getItem(CUSTOM_RECIPES_STORAGE_KEY)
+    const list = raw ? JSON.parse(raw) : []
+    return Array.isArray(list) && list.some((item) => String(item.id) === currentId)
+  } catch {
+    return false
+  }
+})
 
 const calculatedIngredients = computed(() =>
   (props.recipe.ingredients || []).map((ingredient) => ({
@@ -49,9 +67,10 @@ const calculatedIngredients = computed(() =>
           <img :src="iconArrowLeft" alt="" aria-hidden="true" class="back-arrow-icon" />
           <span>Назад до каталогу</span>
         </button>
+
         <div class="details-top-actions">
           <BaseButton
-            v-if="recipe.isCustom || String(recipe.id).startsWith('custom-')"
+            v-if="canDelete"
             variant="secondary"
             label="Видалити рецепт"
             @click="$emit('delete', recipe.id)"

@@ -16,6 +16,15 @@ const CATEGORY_MAP = {
   Goat: 'Вечеря',
   Miscellaneous: 'Вечеря'
 }
+const IGNORED_TEST_TITLES = new Set(['user', 'test', 'testing'])
+
+const isValidMeal = (meal) => {
+  if (!meal || typeof meal !== 'object') return false
+  const title = String(meal.strMeal || '')
+    .trim()
+    .toLowerCase()
+  return Boolean(title) && !IGNORED_TEST_TITLES.has(title) && Boolean(meal.strMealThumb)
+}
 
 const parseMeasure = (rawMeasure) => {
   const cleaned = String(rawMeasure || '').trim()
@@ -80,8 +89,8 @@ export async function fetchRecipesFromApi(searchQuery = '', { signal } = {}) {
     'https://www.themealdb.com/api/json/v1/1/search.php?s=' + encodedQuery,
     { signal }
   )
-  const meals = data.meals || []
-  return meals.map(mapMealToRecipe)
+  const meals = Array.isArray(data.meals) ? data.meals : []
+  return meals.filter(isValidMeal).map(mapMealToRecipe)
 }
 
 export async function fetchRecipeById(id, { signal } = {}) {
@@ -92,5 +101,5 @@ export async function fetchRecipeById(id, { signal } = {}) {
     signal
   })
   const meal = Array.isArray(data.meals) ? data.meals[0] : null
-  return meal ? mapMealToRecipe(meal) : null
+  return isValidMeal(meal) ? mapMealToRecipe(meal) : null
 }

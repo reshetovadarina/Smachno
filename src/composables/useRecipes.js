@@ -5,10 +5,12 @@ import { RECIPE_OF_DAY_ID } from '../data/constants.js'
 import { fetchRecipesFromApi, fetchRecipeById } from '../utils/mealDbApi.js'
 import { fetchMyRecipes, createMyRecipe, deleteMyRecipe } from '../api/myRecipes.js'
 import { useFiltersStore } from '../stores/filters.js'
+import { useFavoritesStore } from '../stores/favorites.js'
 
 export function useRecipes() {
   const queryClient = useQueryClient()
   const filtersStore = useFiltersStore()
+  const favoritesStore = useFavoritesStore()
   const { debouncedQuery, category } = storeToRefs(filtersStore)
 
   const { data: myRecipes } = useQuery({
@@ -43,14 +45,20 @@ export function useRecipes() {
 
   const { mutateAsync: deleteRecipeMutation, isPending: isDeleting } = useMutation({
     mutationFn: deleteMyRecipe,
-    onSuccess: () => {
+    onSuccess: (deletedId) => {
+      if (favoritesStore.isFavorite(deletedId)) {
+        favoritesStore.toggleFavorite(deletedId)
+      }
       queryClient.invalidateQueries({ queryKey: ['my-recipes'] })
     }
   })
 
   const error = computed(() => queryError.value?.message || null)
 
-  const recipes = computed(() => [...(myRecipes.value || []), ...(apiRecipes.value || [])])
+  const recipes = computed(() => [
+    ...(myRecipes.value || []).map((item) => ({ ...item, isCustom: true })),
+    ...(apiRecipes.value || [])
+  ])
 
   const recipeOfDay = computed(() => {
     if (recipeOfDayFromApi.value) {

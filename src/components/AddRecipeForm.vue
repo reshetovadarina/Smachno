@@ -173,7 +173,8 @@ const handleSubmit = () => {
     .filter(Boolean)
 
   const newRecipe = {
-    id: Date.now(),
+    id: `custom-${Date.now()}`,
+    isCustom: true,
     title: title.value.trim(),
     category: category.value,
     cookingTime: Number(cookingTime.value),
