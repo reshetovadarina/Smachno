@@ -4,6 +4,8 @@ import { THEME_KEY, getCategoryBadgeClass, CUSTOM_RECIPES_STORAGE_KEY } from '..
 import { usePortionsStore } from '../stores/portions.js'
 import BaseButton from './Base/BaseButton.vue'
 import CookingTimer from './CookingTimer.vue'
+import RecipeIngredientsCard from './RecipeIngredientsCard.vue'
+import RecipeStepsCard from './RecipeStepsCard.vue'
 
 import iconArrowLeft from '../icons/arrow-left.svg'
 import iconLeaf from '../icons/leaf.svg'
@@ -50,13 +52,6 @@ const canDelete = computed(() => {
     return false
   }
 })
-
-const calculatedIngredients = computed(() =>
-  (props.recipe.ingredients || []).map((ingredient) => ({
-    ...ingredient,
-    totalAmount: Number((ingredient.amountPerPortion * portionsStore.portions).toFixed(2))
-  }))
-)
 </script>
 
 <template>
@@ -121,66 +116,11 @@ const calculatedIngredients = computed(() =>
       </div>
 
       <div class="details-content-grid">
-        <div class="details-ingredients-card">
-          <div class="ingredients-header">
-            <div>
-              <h3 class="ingredients-title">Інгредієнти</h3>
-              <span class="ingredients-count-badge">
-                Інгредієнтів: {{ recipe.ingredients?.length || 0 }}
-              </span>
-            </div>
-
-            <div class="portions-counter">
-              <button
-                type="button"
-                class="portions-btn"
-                :disabled="portionsStore.portions <= 1"
-                aria-label="Зменшити кількість порцій"
-                @click="portionsStore.decreasePortions"
-              >
-                −
-              </button>
-
-              <div class="portions-info">
-                <span class="portions-value">{{ portionsStore.portions }}</span>
-                <span class="portions-label">порції</span>
-              </div>
-
-              <button
-                type="button"
-                class="portions-btn"
-                aria-label="Збільшити кількість порцій"
-                @click="portionsStore.increasePortions"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <ul class="ingredients-list">
-            <li v-for="item in calculatedIngredients" :key="item.id" class="ingredient-item">
-              <div class="ingredient-name-wrapper">
-                <span class="ingredient-dot"></span>
-                <span class="ingredient-name">{{ item.name }}</span>
-              </div>
-              <span class="ingredient-amount">{{ item.totalAmount }} {{ item.unit }}</span>
-            </li>
-          </ul>
-        </div>
+        <RecipeIngredientsCard :ingredients="recipe.ingredients" />
 
         <div class="details-right-column">
           <CookingTimer :initial-minutes="recipe.cookingTime" />
-
-          <div class="details-steps-card">
-            <h3 class="details-steps-title">Приготування</h3>
-
-            <ol class="details-steps-list">
-              <li v-for="(step, index) in recipe.steps" :key="index" class="details-step-item">
-                <span class="details-step-num">{{ index + 1 }}</span>
-                <span class="details-step-text">{{ step }}</span>
-              </li>
-            </ol>
-          </div>
+          <RecipeStepsCard :steps="recipe.steps" />
         </div>
       </div>
     </section>
@@ -192,61 +132,64 @@ const calculatedIngredients = computed(() =>
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 
 .details-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.details-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .back-to-catalog-btn {
-  background: transparent;
-  border: none;
-  font-family: var(--font-text);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  font-family: var(--font-text);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
   transition: color 0.2s;
 }
 
-.back-arrow-icon {
-  width: 18px;
-  height: 18px;
-  opacity: 0.75;
-  filter: var(--icon-filter);
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-
 .back-to-catalog-btn:hover {
-  color: var(--accent-default);
+  color: var(--text-primary);
 }
 
-.back-to-catalog-btn:hover .back-arrow-icon {
-  opacity: 1;
-  transform: translateX(-2px);
+.back-arrow-icon {
+  width: 16px;
+  height: 16px;
+  filter: var(--icon-filter);
 }
 
 .details-hero-card {
-  display: grid;
-  grid-template-columns: 42% 1fr;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: 20px;
   overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  min-height: 290px;
 }
 
 .details-media {
-  min-height: 280px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
   background: linear-gradient(135deg, var(--image-placeholder-a), var(--image-placeholder-b));
 }
 
@@ -266,158 +209,43 @@ const calculatedIngredients = computed(() =>
 }
 
 .details-placeholder-icon {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   opacity: 0.4;
   filter: var(--icon-filter);
 }
 
 .details-info {
-  padding: 36px 40px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
 }
 
 .details-title {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 2.1rem;
   font-weight: 700;
   color: var(--text-primary);
+  margin: 0;
   line-height: 1.2;
 }
 
 .details-meta-row {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
+  flex-wrap: wrap;
   font-size: 0.9rem;
   color: var(--text-muted);
 }
 
 .details-content-grid {
   display: grid;
-  grid-template-columns: 380px 1fr;
-  gap: 32px;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 24px;
   align-items: start;
-}
-
-.details-ingredients-card,
-.details-steps-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.ingredients-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.ingredients-title {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.ingredients-count-badge {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.portions-counter {
-  display: inline-flex;
-  align-items: center;
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-default);
-  border-radius: 9999px;
-  padding: 3px;
-  gap: 12px;
-}
-
-.portions-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: none;
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: 1.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.portions-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.portions-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 40px;
-}
-
-.portions-value {
-  font-weight: 700;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.portions-label {
-  font-size: 0.65rem;
-  color: var(--text-muted);
-}
-
-.ingredients-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-}
-
-.ingredient-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9rem;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border-default);
-}
-
-.ingredient-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.ingredient-name-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ingredient-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--accent-default);
-  flex-shrink: 0;
-}
-
-.ingredient-amount {
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .details-right-column {
@@ -426,88 +254,20 @@ const calculatedIngredients = computed(() =>
   gap: 24px;
 }
 
-.details-steps-title {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.details-steps-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.details-step-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.details-step-num {
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  border-radius: 50%;
-  background-color: var(--accent-soft);
-  color: var(--accent-default);
-  font-family: var(--font-text);
-  font-size: 0.8rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.details-step-text {
-  font-family: var(--font-text);
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.details-top-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-@media (max-width: 1024px) {
+@media (max-width: 900px) {
   .details-hero-card,
   .details-content-grid {
     grid-template-columns: 1fr;
   }
+
+  .details-info {
+    padding: 24px;
+  }
 }
 
-@media (max-width: 768px) {
-  .details-top-bar {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .details-top-actions {
-    width: 100%;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-  }
-
-  .details-hero,
-  .details-body-grid {
-    grid-template-columns: 1fr;
-    flex-direction: column;
-  }
-
+@media (max-width: 600px) {
   .details-title {
-    font-size: 1.6rem;
-  }
-
-  .details-stats-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    font-size: 1.65rem;
   }
 }
 </style>

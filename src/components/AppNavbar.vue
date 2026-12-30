@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { THEME_KEY } from '../data/constants.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 import { useFiltersStore } from '../stores/filters.js'
+import MobileNavMenu from './MobileNavMenu.vue'
 import iconChefHat from '../icons/chef-hat.svg'
 import iconMoon from '../icons/moon.svg'
 import iconMenu from '../icons/menu.svg'
@@ -31,16 +32,6 @@ const handleLogoClick = () => {
   filtersStore.resetFilters()
   isMobileMenuOpen.value = false
 }
-
-const handleResetMobile = () => {
-  filtersStore.resetFilters()
-  isMobileMenuOpen.value = false
-}
-
-const handleToggleThemeMobile = () => {
-  toggleTheme()
-  isMobileMenuOpen.value = false
-}
 </script>
 
 <template>
@@ -62,7 +53,7 @@ const handleToggleThemeMobile = () => {
           @click="filtersStore.resetFilters"
         >
           <span class="nav-pill-text">Скинути фільтр</span>
-          <img :src="iconClose" alt="" class="nav-pill-close-icon" />
+          <img :src="iconClose" alt="" aria-hidden="true" class="nav-pill-close-icon" />
         </button>
 
         <RouterLink to="/" class="nav-pill" exact-active-class="is-active">
@@ -117,96 +108,53 @@ const handleToggleThemeMobile = () => {
       </div>
     </div>
 
-    <div v-if="isMobileMenuOpen" class="mobile-dropdown-backdrop" @click="isMobileMenuOpen = false">
-      <nav class="mobile-dropdown" aria-label="Мобільна навігація" @click.stop>
-        <RouterLink
-          to="/"
-          class="mobile-nav-item"
-          exact-active-class="is-active"
-          @click="isMobileMenuOpen = false"
-        >
-          <span>Каталог</span>
-        </RouterLink>
-
-        <RouterLink
-          to="/favorites"
-          class="mobile-nav-item"
-          active-class="is-active"
-          @click="isMobileMenuOpen = false"
-        >
-          <span>Обране</span>
-          <span v-if="favoritesStore.favoritesCount > 0" class="nav-fav-count">
-            {{ favoritesStore.favoritesCount }}
-          </span>
-        </RouterLink>
-
-        <RouterLink
-          to="/add"
-          class="mobile-nav-item"
-          active-class="is-active"
-          @click="isMobileMenuOpen = false"
-        >
-          <span>Додати рецепт</span>
-        </RouterLink>
-
-        <button
-          v-if="filtersStore.hasActiveFilters"
-          type="button"
-          class="mobile-nav-item mobile-nav-btn"
-          @click="handleResetMobile"
-        >
-          <span>Скинути фільтр</span>
-          <img :src="iconClose" alt="" class="nav-pill-close-icon" />
-        </button>
-
-        <div class="mobile-menu-divider" />
-
-        <button
-          type="button"
-          class="mobile-nav-item mobile-nav-btn"
-          @click="handleToggleThemeMobile"
-        >
-          <img :src="themeToggle.icon" alt="" class="theme-icon" />
-          <span>{{ isDark ? 'Світла тема' : 'Темна тема' }}</span>
-        </button>
-      </nav>
-    </div>
+    <MobileNavMenu
+      :is-open="isMobileMenuOpen"
+      :favorites-count="favoritesStore.favoritesCount"
+      :has-active-filters="filtersStore.hasActiveFilters"
+      :is-dark="isDark"
+      :theme-icon="themeToggle.icon"
+      @close="isMobileMenuOpen = false"
+      @reset-filters="filtersStore.resetFilters"
+      @toggle-theme="toggleTheme"
+    />
   </header>
 </template>
 
 <style scoped>
 .app-navbar {
-  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--bg-surface);
   border-bottom: 1px solid var(--border-default);
-  background-color: var(--navbar-bg);
 }
 
 .navbar-inner {
-  width: 100%;
-  padding: 16px 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .brand-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--text-primary);
-  cursor: pointer;
   text-decoration: none;
 }
 
 .brand-badge {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   background-color: var(--accent-default);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .brand-icon {
@@ -217,7 +165,7 @@ const handleToggleThemeMobile = () => {
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 1.4rem;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -225,32 +173,37 @@ const handleToggleThemeMobile = () => {
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 .nav-pill {
-  font-family: var(--font-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  font-family: var(--font-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color 0.2s,
+    border-color 0.2s,
     color 0.2s;
-  text-decoration: none;
+}
+
+.nav-pill:hover {
+  background-color: var(--bg-subtle);
 }
 
 .nav-pill.is-active {
   background-color: var(--accent-soft);
   color: var(--accent-default);
+  font-weight: 600;
 }
 
 .nav-fav-count {
@@ -263,24 +216,26 @@ const handleToggleThemeMobile = () => {
 }
 
 .theme-toggle-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-surface);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: border-color 0.2s;
 }
 
 .theme-toggle-btn:hover {
-  background-color: var(--bg-subtle);
+  border-color: var(--accent-default);
 }
 
-.theme-icon {
-  width: 18px;
-  height: 18px;
+.theme-icon,
+.nav-pill-close-icon {
+  width: 16px;
+  height: 16px;
   filter: var(--icon-filter);
 }
 
@@ -306,69 +261,6 @@ const handleToggleThemeMobile = () => {
   width: 20px;
   height: 20px;
   filter: var(--icon-filter);
-}
-
-.nav-pill-close-icon {
-  width: 14px;
-  height: 14px;
-  filter: var(--icon-filter);
-}
-
-.mobile-dropdown-backdrop {
-  position: fixed;
-  inset: 62px 0 0 0;
-  background: rgba(15, 23, 42, 0.35);
-  z-index: 90;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding: 8px 16px;
-}
-
-.mobile-dropdown {
-  width: min(260px, 100%);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  padding: 8px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.mobile-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-family: var(--font-text);
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-  transition: background-color 0.15s;
-}
-
-.mobile-nav-item.is-active {
-  background-color: var(--accent-soft);
-  color: var(--accent-default);
-  font-weight: 600;
-}
-
-.mobile-nav-btn {
-  width: 100%;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mobile-menu-divider {
-  height: 1px;
-  background-color: var(--border-default);
-  margin: 4px 0;
 }
 
 @media (max-width: 768px) {

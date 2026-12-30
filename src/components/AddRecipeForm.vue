@@ -5,8 +5,9 @@ import { validateRecipeForm, validateRecipeDraft } from '../utils/validation.js'
 import BaseInput from './Base/BaseInput.vue'
 import BaseSelect from './Base/BaseSelect.vue'
 import BaseButton from './Base/BaseButton.vue'
+import RecipeImageField from './RecipeImageField.vue'
+import RecipeIngredientsField from './RecipeIngredientsField.vue'
 import iconAlert from '../icons/alert-triangle.svg'
-import iconTrash from '../icons/trash.svg'
 import iconPlus from '../icons/plus.svg'
 
 defineProps({
@@ -22,7 +23,7 @@ const savedDraft = validateRecipeDraft(localStorage.getItem(DRAFT_STORAGE_KEY))
 
 const title = ref(savedDraft.title || '')
 const imageUrl = ref(savedDraft.imageUrl || '')
-const imageLoadError = ref(false)
+const imageState = ref({ hasError: false, validImage: '' })
 const category = ref(savedDraft.category || 'Сніданок')
 const cookingTime = ref(savedDraft.cookingTime ?? 0)
 const isVegetarian = ref(savedDraft.isVegetarian ?? true)
@@ -40,39 +41,8 @@ const errors = ref({
   ingredients: ''
 })
 
-watch(imageUrl, () => {
-  imageLoadError.value = false
-})
-
-const isValidImageUrl = (value) => {
-  const trimmed = String(value || '').trim()
-  if (!trimmed) return false
-  if (trimmed.startsWith('data:image/')) return true
-
-  try {
-    const parsed = new URL(trimmed)
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
-const canShowImagePreview = computed(() => isValidImageUrl(imageUrl.value) && !imageLoadError.value)
-
-const imageErrorText = computed(() => {
-  const trimmed = imageUrl.value.trim()
-  if (!trimmed) return ''
-  if (!isValidImageUrl(trimmed)) {
-    return 'Вкажіть коректне посилання (http:// або https://) або оберіть файл із пристрою'
-  }
-  if (imageLoadError.value) {
-    return 'Не вдалося завантажити зображення за цим посиланням'
-  }
-  return ''
-})
-
 const errorCount = computed(
-  () => Object.values(errors.value).filter(Boolean).length + (imageErrorText.value ? 1 : 0)
+  () => Object.values(errors.value).filter(Boolean).length + (imageState.value.hasError ? 1 : 0)
 )
 
 const validationBannerText = computed(() => {
@@ -81,47 +51,6 @@ const validationBannerText = computed(() => {
   if (count >= 2 && count <= 4) return `${count} поля`
   return `${count} полів`
 })
-
-const handleFileSelect = (event) => {
-  const file = event.target.files?.[0]
-  if (!file) return
-
-  const reader = new FileReader()
-  reader.onload = (e) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      const maxWidth = 640
-      const scale = Math.min(1, maxWidth / img.width)
-      canvas.width = img.width * scale
-      canvas.height = img.height * scale
-
-      const ctx = canvas.getContext('2d')
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      imageLoadError.value = false
-      imageUrl.value = canvas.toDataURL('image/jpeg', 0.8)
-    }
-    img.src = e.target.result
-  }
-  reader.readAsDataURL(file)
-}
-
-const checkAutoAddIngredient = () => {
-  const lastRow = ingredients.value[ingredients.value.length - 1]
-  if (lastRow.name.trim() !== '' || String(lastRow.amount).trim() !== '') {
-    ingredients.value.push({
-      id: Date.now() + Math.random(),
-      name: '',
-      amount: ''
-    })
-  }
-}
-
-const removeIngredient = (index) => {
-  if (ingredients.value.length > 1) {
-    ingredients.value.splice(index, 1)
-  }
-}
 
 const parseAmount = (rawAmount) => {
   const trimmed = String(rawAmount).trim()
@@ -155,7 +84,7 @@ const handleSubmit = () => {
 
   errors.value = validationErrors
 
-  if (!isValid || imageErrorText.value) return
+  if (!isValid || imageState.value.hasError) return
 
   const parsedIngredients = filledIngredients.map((item, idx) => {
     const { amountPerPortion, unit } = parseAmount(item.amount)
@@ -179,7 +108,7 @@ const handleSubmit = () => {
     category: category.value,
     cookingTime: Number(cookingTime.value),
     ingredientsCount: parsedIngredients.length,
-    image: canShowImagePreview.value ? imageUrl.value.trim() : '',
+    image: imageState.value.validImage,
     isVegetarian: isVegetarian.value,
     ingredients: parsedIngredients,
     steps:
@@ -234,39 +163,7 @@ watch(
         :error="errors.title"
       />
 
-      <div class="image-field-wrapper">
-        <BaseInput
-          v-model="imageUrl"
-          label="Фото страви (посилання або файл із пристрою, необов'язково)"
-          placeholder="https://example.com"
-          :error="imageErrorText"
-        />
-
-        <div class="image-upload-controls">
-          <label class="upload-device-btn">
-            <input
-              type="file"
-              accept="image/*"
-              class="hidden-file-input"
-              @change="handleFileSelect"
-            />
-            Обрати фото з пристрою
-          </label>
-
-          <button v-if="imageUrl" type="button" class="remove-photo-btn" @click="imageUrl = ''">
-            Прибрати фото
-          </button>
-        </div>
-
-        <div v-if="canShowImagePreview" class="photo-preview-frame">
-          <img
-            :src="imageUrl.trim()"
-            alt="Попередній перегляд страви"
-            class="photo-preview-img"
-            @error="imageLoadError = true"
-          />
-        </div>
-      </div>
+      <RecipeImageField v-model="imageUrl" @validity-change="imageState = $event" />
 
       <div class="form-two-cols">
         <BaseSelect v-model="category" label="Категорія" :options="categoryOptions" />
@@ -285,41 +182,7 @@ watch(
         <span>Вегетаріанська страва</span>
       </label>
 
-      <div class="ingredients-block">
-        <div class="ingredients-top-row">
-          <span class="section-field-label">Інгредієнти *</span>
-          <span class="section-field-hint">Хоча б один інгредієнт</span>
-        </div>
-
-        <div class="ingredients-rows">
-          <div v-for="(item, index) in ingredients" :key="item.id" class="ingredient-pair-row">
-            <BaseInput
-              v-model="item.name"
-              :placeholder="
-                index === ingredients.length - 1 ? 'Наприклад, борошно' : 'Назва продукту'
-              "
-              :error="index === ingredients.length - 1 ? errors.ingredients : ''"
-              @update:model-value="checkAutoAddIngredient"
-            />
-
-            <BaseInput
-              v-model="item.amount"
-              placeholder="Кількість"
-              @update:model-value="checkAutoAddIngredient"
-            />
-
-            <button
-              type="button"
-              class="remove-ing-btn"
-              :disabled="ingredients.length <= 1"
-              aria-label="Видалити інгредієнт"
-              @click="removeIngredient(index)"
-            >
-              <img :src="iconTrash" alt="" aria-hidden="true" class="remove-ing-icon" />
-            </button>
-          </div>
-        </div>
-      </div>
+      <RecipeIngredientsField v-model="ingredients" :error="errors.ingredients" />
 
       <div class="steps-block">
         <label class="section-field-label" for="steps-area"> Кроки приготування </label>
@@ -434,16 +297,10 @@ watch(
   cursor: pointer;
 }
 
-.ingredients-block {
+.steps-block {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.ingredients-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  gap: 6px;
 }
 
 .section-field-label {
@@ -455,81 +312,6 @@ watch(
 .section-field-hint {
   font-size: 0.78rem;
   color: var(--text-muted);
-}
-
-.ingredients-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.ingredient-pair-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 28px;
-  gap: 12px;
-  align-items: start;
-}
-
-.remove-ing-btn {
-  width: 36px;
-  height: 44px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  transition: background-color 0.2s;
-}
-
-.remove-ing-btn {
-  width: 36px;
-  height: 44px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  transition: background-color 0.2s;
-}
-
-.remove-ing-icon {
-  width: 18px;
-  height: 18px;
-  opacity: 0.85;
-  filter: var(--icon-filter);
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
-}
-
-.remove-ing-btn:hover:not(:disabled) {
-  background-color: var(--danger-soft);
-}
-
-.remove-ing-btn:hover:not(:disabled) .remove-ing-icon {
-  opacity: 1;
-  filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
-}
-
-.remove-ing-btn:disabled {
-  background: transparent;
-  cursor: not-allowed;
-}
-
-.remove-ing-btn:disabled .remove-ing-icon {
-  opacity: 0.45;
-}
-
-.steps-block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .steps-textarea {
@@ -562,103 +344,23 @@ watch(
   margin-top: 4px;
 }
 
-.image-field-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.image-upload-controls {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.upload-device-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 16px;
-  font-family: var(--font-text);
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-default);
-  border-radius: 10px;
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s;
-}
-
-.upload-device-btn:hover {
-  border-color: var(--accent-default);
-}
-
-.hidden-file-input {
-  display: none;
-}
-
-.remove-photo-btn {
-  background: transparent;
-  border: none;
-  font-family: var(--font-text);
-  font-size: 0.85rem;
-  color: var(--danger-default);
-  cursor: pointer;
-  padding: 0;
-}
-
-.photo-preview-frame {
-  width: 100%;
-  height: 190px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border-default);
-}
-
-.photo-preview-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.photo-preview-error {
-  margin: 6px 0 0;
-  font-family: var(--font-text);
-  font-size: 0.85rem;
-  color: var(--accent-default);
-}
-
 @media (max-width: 768px) {
-  .form-two-cols,
-  .ingredient-pair-row {
+  .form-two-cols {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 640px) {
-  .form-card {
+  .form-single-card {
     padding: 20px 16px;
   }
 
-  .ingredient-row {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .ingredient-row input {
-    flex: 1 1 100%;
-  }
-
-  .form-actions {
+  .form-actions-row {
     flex-direction: column-reverse;
     width: 100%;
   }
 
-  .form-actions button {
+  .form-actions-row :deep(button) {
     width: 100%;
   }
 }
