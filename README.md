@@ -78,6 +78,13 @@ smachno/
 **Why can't you just double-click `index.html` to open it?**  
 This application is built using **ES modules** (`<script type="module">`) and Single File Components (`.vue`), which require compilation via **Vite**. Opening the file directly over the `file://` protocol causes the browser to block ES module imports due to CORS security policies, and browsers cannot natively parse `.vue` files without a local server.
 
+## Live Demo
+
+Live version of the app hosted online:  
+https://smachno-recipes.netlify.app/
+
+---
+
 ## API Key Note
 This project uses the free public test key **`1`** in the **TheMealDB API** base URL (`https://themealdb.com`).  
 This key is an openly documented demo key provided by the API authors for educational and non-commercial projects. It is not tied to any paid account or personal credentials, making it completely safe to keep directly in client-side code inside a public repository.
