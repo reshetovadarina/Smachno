@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/vue-query'
 import { RECIPE_OF_DAY_ID } from '../data/constants.js'
 import { fetchRecipesFromApi, fetchRecipeById } from '../utils/mealDbApi.js'
 import { fetchMyRecipes, createMyRecipe, deleteMyRecipe } from '../api/myRecipes.js'
@@ -19,11 +19,13 @@ export function useRecipes() {
   const {
     data: apiRecipes,
     isPending: isLoading,
+    isFetching,
     error: queryError,
     refetch: loadRecipes
   } = useQuery({
     queryKey: ['recipes', debouncedQuery, category],
-    queryFn: ({ signal }) => fetchRecipesFromApi(debouncedQuery.value, { signal })
+    queryFn: ({ signal }) => fetchRecipesFromApi(debouncedQuery.value, { signal }),
+    placeholderData: keepPreviousData
   })
 
   const { data: recipeOfDayFromApi } = useQuery({
@@ -65,6 +67,7 @@ export function useRecipes() {
     myRecipes,
     recipeOfDay,
     isLoading,
+    isFetching,
     isAdding,
     isDeleting,
     error,

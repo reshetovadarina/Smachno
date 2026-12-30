@@ -7,6 +7,7 @@ import { useRecipes } from '../composables/useRecipes.js'
 import { useFavoritesStore } from '../stores/favorites.js'
 import RecipeDetails from '../components/RecipeDetails.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
+import AppLoader from '../components/Base/AppLoader.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -46,9 +47,7 @@ const handleDeleteRecipe = async (recipeId) => {
 </script>
 
 <template>
-  <div v-if="isPending && !fallbackRecipe" class="empty-state-box">
-    <h3 class="empty-state-title">Завантажуємо рецепт…</h3>
-  </div>
+  <AppLoader v-if="isPending && !fallbackRecipe" label="Завантажуємо рецепт…" />
 
   <div v-else-if="error && !fallbackRecipe" class="empty-state-box">
     <h3 class="empty-state-title">Помилка завантаження рецепта</h3>

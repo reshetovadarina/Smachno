@@ -13,6 +13,7 @@ import RecipeFilters from '../components/RecipeFilters.vue'
 import RecipeGrid from '../components/RecipeGrid.vue'
 import RecipeList from '../components/RecipeList.vue'
 import BaseButton from '../components/Base/BaseButton.vue'
+import AppLoader from '../components/Base/AppLoader.vue'
 
 import iconGrid from '../icons/grid.svg'
 import iconList from '../icons/list.svg'
@@ -21,7 +22,7 @@ import iconSearch from '../icons/search.svg'
 const favoritesStore = useFavoritesStore()
 const portionsStore = usePortionsStore()
 const { openRecipePage } = useRecipeNavigation()
-const { recipes, recipeOfDay, isLoading, error, loadRecipes } = useRecipes()
+const { recipes, recipeOfDay, isLoading, isFetching, error, loadRecipes } = useRecipes()
 
 const viewMode = ref(validateViewMode(localStorage.getItem(VIEW_MODE_STORAGE_KEY)))
 const currentViewComponent = computed(() => (viewMode.value === 'grid' ? RecipeGrid : RecipeList))
@@ -70,7 +71,7 @@ watch(viewMode, (newMode) => {
             aria-label="Сітка"
             @click="viewMode = 'grid'"
           >
-            <img :src="iconGrid" alt="" class="view-mode-icon" />
+            <img :src="iconGrid" alt="" aria-hidden="true" class="view-mode-icon" />
           </button>
 
           <button
@@ -80,16 +81,16 @@ watch(viewMode, (newMode) => {
             aria-label="Список"
             @click="viewMode = 'list'"
           >
-            <img :src="iconList" alt="" class="view-mode-icon" />
+            <img :src="iconList" alt="" aria-hidden="true" class="view-mode-icon" />
           </button>
         </div>
       </div>
 
       <p class="results-count-text">{{ resultsCountText }}</p>
 
-      <div v-if="isLoading" class="empty-state-box">
-        <h3 class="empty-state-title">Завантажуємо рецепти…</h3>
-      </div>
+      <AppLoader v-if="isFetching && !isLoading" compact label="Оновлюємо список…" />
+
+      <AppLoader v-if="isLoading" label="Завантажуємо рецепти…" />
 
       <div v-else-if="error" class="empty-state-box">
         <h3 class="empty-state-title">Не вдалося завантажити рецепти</h3>
@@ -98,7 +99,7 @@ watch(viewMode, (newMode) => {
       </div>
 
       <div v-else-if="!filteredRecipes.length" class="empty-state-box">
-        <img :src="iconSearch" alt="" class="empty-state-icon" />
+        <img :src="iconSearch" alt="" aria-hidden="true" class="empty-state-icon" />
         <h3 class="empty-state-title">Нічого не знайдено</h3>
         <p class="empty-state-desc">Спробуйте іншу назву або приберіть фільтр категорії.</p>
         <BaseButton variant="secondary" label="Скинути фільтри" @click="resetFilters" />
@@ -110,7 +111,6 @@ watch(viewMode, (newMode) => {
         :recipes="filteredRecipes"
         :favorite-ids="favoritesStore.favoriteIds"
         @toggle-favorite="favoritesStore.toggleFavorite"
-        @select-recipe="openRecipePage"
       />
     </section>
   </div>
