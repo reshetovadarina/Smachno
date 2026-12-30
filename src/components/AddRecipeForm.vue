@@ -22,6 +22,7 @@ const savedDraft = validateRecipeDraft(localStorage.getItem(DRAFT_STORAGE_KEY))
 
 const title = ref(savedDraft.title || '')
 const imageUrl = ref(savedDraft.imageUrl || '')
+const imageLoadError = ref(false)
 const category = ref(savedDraft.category || 'Сніданок')
 const cookingTime = ref(savedDraft.cookingTime ?? 0)
 const isVegetarian = ref(savedDraft.isVegetarian ?? true)
@@ -39,7 +40,40 @@ const errors = ref({
   ingredients: ''
 })
 
-const errorCount = computed(() => Object.values(errors.value).filter(Boolean).length)
+watch(imageUrl, () => {
+  imageLoadError.value = false
+})
+
+const isValidImageUrl = (value) => {
+  const trimmed = String(value || '').trim()
+  if (!trimmed) return false
+  if (trimmed.startsWith('data:image/')) return true
+
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const canShowImagePreview = computed(() => isValidImageUrl(imageUrl.value) && !imageLoadError.value)
+
+const imageErrorText = computed(() => {
+  const trimmed = imageUrl.value.trim()
+  if (!trimmed) return ''
+  if (!isValidImageUrl(trimmed)) {
+    return 'Вкажіть коректне посилання (http:// або https://) або оберіть файл із пристрою'
+  }
+  if (imageLoadError.value) {
+    return 'Не вдалося завантажити зображення за цим посиланням'
+  }
+  return ''
+})
+
+const errorCount = computed(
+  () => Object.values(errors.value).filter(Boolean).length + (imageErrorText.value ? 1 : 0)
+)
 
 const validationBannerText = computed(() => {
   const count = errorCount.value
@@ -64,6 +98,7 @@ const handleFileSelect = (event) => {
 
       const ctx = canvas.getContext('2d')
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      imageLoadError.value = false
       imageUrl.value = canvas.toDataURL('image/jpeg', 0.8)
     }
     img.src = e.target.result
@@ -106,6 +141,7 @@ const handleCancel = () => {
   localStorage.removeItem(DRAFT_STORAGE_KEY)
   emit('cancel')
 }
+
 const handleSubmit = () => {
   const {
     errors: validationErrors,
@@ -119,7 +155,7 @@ const handleSubmit = () => {
 
   errors.value = validationErrors
 
-  if (!isValid) return
+  if (!isValid || imageErrorText.value) return
 
   const parsedIngredients = filledIngredients.map((item, idx) => {
     const { amountPerPortion, unit } = parseAmount(item.amount)
@@ -142,7 +178,7 @@ const handleSubmit = () => {
     category: category.value,
     cookingTime: Number(cookingTime.value),
     ingredientsCount: parsedIngredients.length,
-    image: imageUrl.value.trim(),
+    image: canShowImagePreview.value ? imageUrl.value.trim() : '',
     isVegetarian: isVegetarian.value,
     ingredients: parsedIngredients,
     steps:
@@ -202,6 +238,7 @@ watch(
           v-model="imageUrl"
           label="Фото страви (посилання або файл із пристрою, необов'язково)"
           placeholder="https://example.com"
+          :error="imageErrorText"
         />
 
         <div class="image-upload-controls">
@@ -220,8 +257,13 @@ watch(
           </button>
         </div>
 
-        <div v-if="imageUrl" class="photo-preview-frame">
-          <img :src="imageUrl" alt="Попередній перегляд страви" class="photo-preview-img" />
+        <div v-if="canShowImagePreview" class="photo-preview-frame">
+          <img
+            :src="imageUrl.trim()"
+            alt="Попередній перегляд страви"
+            class="photo-preview-img"
+            @error="imageLoadError = true"
+          />
         </div>
       </div>
 
@@ -580,6 +622,13 @@ watch(
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.photo-preview-error {
+  margin: 6px 0 0;
+  font-family: var(--font-text);
+  font-size: 0.85rem;
+  color: var(--accent-default);
 }
 
 @media (max-width: 768px) {
