@@ -424,25 +424,33 @@ const calculatedIngredients = computed(() =>
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  font-size: 0.95rem;
-  line-height: 1.55;
-  color: var(--text-primary);
 }
 
 .details-step-num {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
   border-radius: 50%;
   background-color: var(--accent-soft);
   color: var(--accent-default);
-  font-size: 0.85rem;
+  font-family: var(--font-text);
+  font-size: 0.8rem;
   font-weight: 700;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: 1px;
 }
+
+.details-step-text {
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin: 0;
+}
+
 .details-top-actions {
   display: flex;
   align-items: center;
