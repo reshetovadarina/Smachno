@@ -44,10 +44,11 @@ defineProps({
       v-if="icon"
       :src="icon"
       alt=""
+      aria-hidden="true"
       class="base-btn-icon"
       :class="{
         'is-primary-icon': variant === 'primary' && !heartActive,
-        'is-dark-icon': heartActive
+        'is-heart-active': heartActive
       }"
     />
     <span v-if="label">{{ label }}</span>
@@ -128,7 +129,6 @@ defineProps({
   height: 14px;
   filter: var(--icon-filter);
 }
-
 .is-primary-icon {
   filter: brightness(0) invert(1);
 }
@@ -136,8 +136,8 @@ defineProps({
 .is-dark-icon {
   filter: brightness(0);
 }
-.test-class {
-  color: red;
-  color: blue;
+
+.is-heart-active {
+  filter: invert(39%) sepia(83%) saturate(2258%) hue-rotate(340deg) brightness(94%) contrast(92%);
 }
 </style>

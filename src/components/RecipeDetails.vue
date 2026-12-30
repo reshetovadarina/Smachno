@@ -10,6 +10,7 @@ import iconLeaf from '../icons/leaf.svg'
 import iconClock from '../icons/clock.svg'
 import iconList from '../icons/list.svg'
 import iconHeart from '../icons/heart.svg'
+import iconHeartFilled from '../icons/heart-filled.svg'
 import iconUtensils from '../icons/utensils.svg'
 
 const { isDark } = inject(THEME_KEY, {
@@ -58,7 +59,7 @@ const calculatedIngredients = computed(() =>
           <BaseButton
             variant="secondary"
             :heart-active="isFavorite"
-            :icon="iconHeart"
+            :icon="isFavorite ? iconHeartFilled : iconHeart"
             :label="isFavorite ? 'В обраному' : 'В обране'"
             @click="$emit('toggle-favorite', recipe.id)"
           />
