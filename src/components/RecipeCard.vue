@@ -1,16 +1,20 @@
 <script setup>
 import { ref, inject } from 'vue'
 import { THEME_KEY, getCategoryBadgeClass } from '../data/constants.js'
+import { useRecipeNavigation } from '../composables/useRecipeNavigation.js'
 import iconHeart from '../icons/heart.svg'
 import iconLeaf from '../icons/leaf.svg'
 import iconClock from '../icons/clock.svg'
 import iconList from '../icons/list.svg'
 import iconHeartFilled from '../icons/heart-filled.svg'
+import iconUtensils from '../icons/utensils.svg'
 
 const { isDark } = inject(THEME_KEY, {
   isDark: ref(false),
   toggleTheme: () => {}
 })
+
+const { openRecipePage } = useRecipeNavigation()
 
 defineProps({
   recipe: {
@@ -22,22 +26,38 @@ defineProps({
     default: false
   }
 })
+
 defineEmits(['toggle-favorite'])
 </script>
 
 <template>
-  <article class="recipe-card" :class="{ 'is-dark': isDark }">
+  <article
+    class="recipe-card"
+    :class="{ 'is-dark': isDark }"
+    role="button"
+    tabindex="0"
+    :aria-label="`Відкрити рецепт: ${recipe.title}`"
+    @click="openRecipePage(recipe)"
+    @keydown.enter.prevent="openRecipePage(recipe)"
+    @keydown.space.prevent="openRecipePage(recipe)"
+  >
     <div class="recipe-card-vertical">
       <div class="card-media-wrapper">
         <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="recipe-main-img" />
+        <div v-else class="media-placeholder-box">
+          <img :src="iconUtensils" alt="" aria-hidden="true" class="placeholder-utensils-icon" />
+        </div>
 
         <button
           type="button"
           class="card-favorite-action"
           :class="{ 'is-favorite': isFavorite }"
           :aria-label="isFavorite ? 'Видалити з обраного' : 'В обране'"
+          :aria-pressed="isFavorite"
           title="В обране"
           @click.stop="$emit('toggle-favorite', recipe.id)"
+          @keydown.enter.stop
+          @keydown.space.stop
         >
           <img
             :src="isFavorite ? iconHeartFilled : iconHeart"
@@ -78,6 +98,15 @@ defineEmits(['toggle-favorite'])
 </template>
 
 <style scoped>
+.recipe-card {
+  border-radius: 16px;
+}
+
+.recipe-card:focus-visible {
+  outline: 2px solid var(--accent-default);
+  outline-offset: 2px;
+}
+
 .recipe-card-vertical {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);

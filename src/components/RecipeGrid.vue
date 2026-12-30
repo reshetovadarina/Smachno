@@ -8,21 +8,21 @@ defineProps({
   },
   favoriteIds: {
     type: Array,
-    required: true
+    default: () => []
   }
 })
 
-defineEmits(['toggle-favorite', 'select-recipe'])
+defineEmits(['toggle-favorite'])
 </script>
+
 <template>
   <div class="recipes-grid">
     <RecipeCard
       v-for="recipe in recipes"
       :key="recipe.id"
       :recipe="recipe"
-      :is-favorite="favoriteIds.includes(recipe.id)"
+      :is-favorite="favoriteIds.some((id) => String(id) === String(recipe.id))"
       @toggle-favorite="$emit('toggle-favorite', $event)"
-      @click="$emit('select-recipe', recipe)"
     />
   </div>
 </template>

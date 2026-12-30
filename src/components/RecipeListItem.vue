@@ -1,6 +1,7 @@
 <script setup>
 import { ref, inject } from 'vue'
 import { THEME_KEY, getCategoryBadgeClass } from '../data/constants.js'
+import { useRecipeNavigation } from '../composables/useRecipeNavigation.js'
 import iconHeart from '../icons/heart.svg'
 import iconHeartFilled from '../icons/heart-filled.svg'
 import iconLeaf from '../icons/leaf.svg'
@@ -12,6 +13,8 @@ const { isDark } = inject(THEME_KEY, {
   isDark: ref(false),
   toggleTheme: () => {}
 })
+
+const { openRecipePage } = useRecipeNavigation()
 
 defineProps({
   recipe: {
@@ -28,12 +31,21 @@ defineEmits(['toggle-favorite'])
 </script>
 
 <template>
-  <article class="recipe-card" :class="{ 'is-dark': isDark }">
+  <article
+    class="recipe-card"
+    :class="{ 'is-dark': isDark }"
+    role="button"
+    tabindex="0"
+    :aria-label="`Відкрити рецепт: ${recipe.title}`"
+    @click="openRecipePage(recipe)"
+    @keydown.enter.prevent="openRecipePage(recipe)"
+    @keydown.space.prevent="openRecipePage(recipe)"
+  >
     <div class="recipe-card-horizontal">
       <div class="list-media-wrapper">
         <img v-if="recipe.image" :src="recipe.image" :alt="recipe.title" class="list-main-img" />
         <div v-else class="list-placeholder-box">
-          <img :src="iconUtensils" alt="" class="placeholder-utensils-icon" />
+          <img :src="iconUtensils" alt="" aria-hidden="true" class="placeholder-utensils-icon" />
         </div>
       </div>
 
@@ -68,7 +80,10 @@ defineEmits(['toggle-favorite'])
         class="list-favorite-action"
         :class="{ 'is-favorite': isFavorite }"
         :aria-label="isFavorite ? 'Видалити з обраного' : 'В обране'"
+        :aria-pressed="isFavorite"
         @click.stop="$emit('toggle-favorite', recipe.id)"
+        @keydown.enter.stop
+        @keydown.space.stop
       >
         <img
           :src="isFavorite ? iconHeartFilled : iconHeart"
@@ -82,6 +97,15 @@ defineEmits(['toggle-favorite'])
 </template>
 
 <style scoped>
+.recipe-card {
+  border-radius: 16px;
+}
+
+.recipe-card:focus-visible {
+  outline: 2px solid var(--accent-default);
+  outline-offset: 2px;
+}
+
 .recipe-card-horizontal {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-default);
@@ -186,12 +210,14 @@ defineEmits(['toggle-favorite'])
 }
 
 @media (max-width: 600px) {
-  .recipe-list-item {
+  .recipe-card-horizontal {
     flex-direction: column;
     align-items: stretch;
+    padding: 14px;
+    gap: 12px;
   }
 
-  .recipe-list-media {
+  .list-media-wrapper {
     width: 100%;
     height: 180px;
   }
